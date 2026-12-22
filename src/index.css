@@ -1,0 +1,12 @@
+/* File purpose: global styles + Tailwind v4 entry point. */
+@import "tailwindcss";              /* Loads all of Tailwind's utilities. */
+
+html, body, #root {                 /* Make sure our React root fills the viewport. */
+  height: 100%;
+}
+
+body {                              /* Global base font + background. */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f8fafc;              /* Light slate background. */
+  color: #0f172a;                   /* Dark slate text. */
+}
