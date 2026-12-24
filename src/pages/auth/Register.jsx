@@ -221,7 +221,10 @@ export default function Register() {
                 We sent a 6-digit code to{' '}
                 <span className="font-medium text-slate-900">{form.email}</span>.
               </p>
-              <label className="mb-1 mt-3 block text-sm font-medium text-slate-700">
+              <p className="mb-3 text-xs text-slate-500">
+                If you don’t see it within a minute, check your Spam or Promotions folder.
+              </p>
+              <label className="mb-1 block text-sm font-medium text-slate-700">
                 Verification code
               </label>
               <input

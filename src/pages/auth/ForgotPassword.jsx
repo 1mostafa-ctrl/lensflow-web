@@ -130,6 +130,9 @@ export default function ForgotPassword() {
             className="space-y-4"
           >
             <div>
+              <p className="mb-3 text-xs text-slate-500">
+                If you don’t see the reset email within a minute, check your Spam or Promotions folder.
+              </p>
               <label className="mb-1 block text-sm font-medium text-slate-700">Reset code</label>
               <input
                 type="text"
