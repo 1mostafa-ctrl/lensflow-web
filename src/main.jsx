@@ -8,7 +8,7 @@ import { ToastContainer } from 'react-toastify'                        // Global
 import 'react-toastify/dist/ReactToastify.css'                         // Default toast styles.
 import App from './App.jsx'                                            // Root component.
 import { AuthProvider } from './context/AuthContext.jsx'               // Global auth state.
-import './index.css'                                                    // Tailwind + base styles.
+import './index.css'                                                    // Tailwind + brand tokens.
 
 createRoot(document.getElementById('root')).render(                     // Mount React into #root.
   <StrictMode>
@@ -20,7 +20,7 @@ createRoot(document.getElementById('root')).render(                     // Mount
         <AuthProvider>
           {/* Render the router */}
           <App />
-          {/* Global toast stack */}
+          {/* Global toast stack — dark theme matches the redesign */}
           <ToastContainer
             position="top-right"
             autoClose={3000}
@@ -28,6 +28,7 @@ createRoot(document.getElementById('root')).render(                     // Mount
             newestOnTop
             closeOnClick
             pauseOnHover
+            theme="dark"
           />
         </AuthProvider>
       </MotionConfig>

@@ -1,12 +1,88 @@
-/* File purpose: global styles + Tailwind v4 entry point. */
-@import "tailwindcss";              /* Loads all of Tailwind's utilities. */
+/* File purpose: global styles + Tailwind v4 theme tokens + utility classes. */
+@import "tailwindcss";
 
-html, body, #root {                 /* Make sure our React root fills the viewport. */
+/* ---------- LensFlow brand tokens (Tailwind v4 @theme) ---------- */
+
+@theme {
+  /* Navy — 60% of the UI, primary canvas */
+  --color-navy-deep:    #08152C;   /* Screening room · hero backdrop */
+  --color-navy:         #0D2143;   /* Default canvas · sidebar */
+  --color-navy-surface: #132D5A;   /* Elevated solid panels */
+
+  /* Lake Blue — 30% of the UI, glass tints · borders · secondary text */
+  --color-lake:         #80B4E3;
+  --color-lake-soft:    #B5D4F1;
+
+  /* Sun Yellow — 10% of the UI, focal accents ONLY */
+  --color-sun:          #FEDF17;
+  --color-sun-hover:    #E5C812;
+
+  /* Font stacks — Tailwind generates font-display, font-sans, font-mono */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:    "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ---------- Base ---------- */
+
+html, body, #root {
   height: 100%;
 }
 
-body {                              /* Global base font + background. */
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #f8fafc;              /* Light slate background. */
-  color: #0f172a;                   /* Dark slate text. */
+body {
+  font-family: var(--font-sans);
+  background: #f8fafc; /* Phase 1 — keep light; navy canvases come per-layout in later phases */
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* ---------- Utility: film grain overlay (used in Phases 2–6) ---------- */
+
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.03;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Utility: glass fallback for users who disable transparency ---------- */
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    backdrop-filter: none !important;
+    background-color: rgba(13, 33, 67, 0.92) !important;
+  }
+}
+
+/* ---------- Reduced motion — belt and braces on top of MotionConfig ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Toastify — LensFlow dark palette ---------- */
+
+.Toastify__toast-theme--dark {
+  --toastify-color-dark:        #0D2143;                  /* Navy surface */
+  --toastify-text-color-dark:   #F8FAFC;                  /* Mist body text */
+  --toastify-color-info:        #80B4E3;                  /* Lake Blue */
+  --toastify-color-success:     #FEDF17;                  /* Sun Yellow */
+  --toastify-color-warning:     #FEDF17;                  /* Sun Yellow */
+  --toastify-color-error:       #EF4444;                  /* Red-500 */
+  --toastify-toast-bd-radius:   10px;
+}
+.Toastify__toast {
+  border: 1px solid rgba(128, 180, 227, 0.2);              /* Lake Blue hairline */
+  font-family: var(--font-sans);
+}
+.Toastify__toast--success { border-color: rgba(254, 223, 23, 0.35); }
+.Toastify__toast--error   { border-color: rgba(239, 68, 68, 0.4); }
+.Toastify__progress-bar   { background: #FEDF17; }
