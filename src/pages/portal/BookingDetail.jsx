@@ -346,6 +346,7 @@ export default function BookingDetail() {                               // Page 
           <Lightbox
             assets={gallery.assets}
             index={lightboxIndex}
+            canSelect={canSelect}
             onClose={() => setLightboxIndex(null)}
             onIndexChange={setLightboxIndex}
             onAssetUpdated={handleAssetUpdated}

@@ -1,4 +1,5 @@
 // File purpose: proof-gallery lightbox with keyboard nav, selection + retouch note, download.
+// Selection UI is gated by `canSelect` (booking must be in proofs_ready) so users don't hit 403s.
 
 import { useEffect, useState } from 'react'                            // Hooks.
 import { motion } from 'framer-motion'                                  // Animations (root is a motion.div).
@@ -7,7 +8,7 @@ import api from '../api/client'                                         // Axios
 import { downloadAsset } from '../utils/format'                         // Auth-aware download helper.
 
 // Inner sidebar component — remounted per asset (key={asset.id}) so `note` resets naturally.
-function LightboxDetails({ asset, onAssetUpdated }) {                   // Actions panel for one asset.
+function LightboxDetails({ asset, canSelect, onAssetUpdated }) {        // Actions panel for one asset.
   const [note, setNote] = useState(asset?.client_retouch_note || '')    // Local note; initialised from prop on mount.
   const [savingNote, setSavingNote] = useState(false)                   // Save-note spinner.
   const [downloading, setDownloading] = useState(false)                 // Download spinner.
@@ -62,36 +63,46 @@ function LightboxDetails({ asset, onAssetUpdated }) {                   // Actio
         {(asset?.file_size_bytes / 1024).toFixed(0)} KB · #{asset?.sort_order + 1}
       </p>
 
-      {/* Select toggle (heart pop animation) */}
-      <motion.button
-        whileTap={{ scale: 0.85 }}
-        onClick={toggleSelect}
-        className={`mb-4 flex w-full items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
-          asset?.is_selected_by_client
-            ? 'bg-rose-600 text-white hover:bg-rose-700'
-            : 'bg-slate-900 text-white hover:bg-slate-800'
-        }`}
-      >
-        <span className="text-lg leading-none">{asset?.is_selected_by_client ? '♥' : '♡'}</span>
-        {asset?.is_selected_by_client ? 'Selected' : 'Select this photo'}
-      </motion.button>
+      {/* Selection UI — only available when the booking is in proofs_ready */}
+      {canSelect ? (
+        <>
+          {/* Select toggle (heart pop animation) */}
+          <motion.button
+            whileTap={{ scale: 0.85 }}
+            onClick={toggleSelect}
+            className={`mb-4 flex w-full items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
+              asset?.is_selected_by_client
+                ? 'bg-rose-600 text-white hover:bg-rose-700'
+                : 'bg-slate-900 text-white hover:bg-slate-800'
+            }`}
+          >
+            <span className="text-lg leading-none">{asset?.is_selected_by_client ? '♥' : '♡'}</span>
+            {asset?.is_selected_by_client ? 'Selected' : 'Select this photo'}
+          </motion.button>
 
-      {/* Retouch note */}
-      <label className="mb-1 block text-sm font-medium text-slate-700">Retouch note</label>
-      <textarea
-        rows={3}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        placeholder="e.g. brighten the wheels, warm up the sky"
-        className="mb-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900"
-      />
-      <button
-        onClick={saveNote}
-        disabled={savingNote}
-        className="mb-4 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-      >
-        {savingNote ? 'Saving…' : 'Save note'}
-      </button>
+          {/* Retouch note */}
+          <label className="mb-1 block text-sm font-medium text-slate-700">Retouch note</label>
+          <textarea
+            rows={3}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="e.g. brighten the wheels, warm up the sky"
+            className="mb-2 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900"
+          />
+          <button
+            onClick={saveNote}
+            disabled={savingNote}
+            className="mb-4 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          >
+            {savingNote ? 'Saving…' : 'Save note'}
+          </button>
+        </>
+      ) : (
+        <div className="mb-4 rounded-md bg-slate-100 px-3 py-2 text-xs text-slate-600">
+          Selection is closed for this booking. It opens when the studio marks proofs as ready,
+          and closes once you submit your selection.
+        </div>
+      )}
 
       {/* Download (only when unlocked) */}
       {asset?.is_unlocked_for_download ? (
@@ -111,7 +122,7 @@ function LightboxDetails({ asset, onAssetUpdated }) {                   // Actio
   )
 }
 
-export default function Lightbox({ assets, index, onClose, onIndexChange, onAssetUpdated }) {
+export default function Lightbox({ assets, index, canSelect, onClose, onIndexChange, onAssetUpdated }) {
   const asset = assets[index]                                           // Current asset.
   const hasPrev = index > 0                                             // Previous exists?
   const hasNext = index < assets.length - 1                             // Next exists?
@@ -198,6 +209,7 @@ export default function Lightbox({ assets, index, onClose, onIndexChange, onAsse
         <LightboxDetails
           key={asset.id}                                                // Remount per slide → fresh note state.
           asset={asset}
+          canSelect={canSelect}
           onAssetUpdated={onAssetUpdated}
         />
       </motion.div>
