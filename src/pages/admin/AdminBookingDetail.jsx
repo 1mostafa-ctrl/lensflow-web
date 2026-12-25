@@ -1,14 +1,14 @@
-// File purpose: admin booking detail — brief, proof uploader, media grid, unlock toggle, timeline.
+// File purpose: admin booking detail — proof uploader, gallery, unlock, timeline, drawers (dark).
 
-import { useEffect, useRef, useState } from 'react'                    // Hooks.
-import { Link, useParams } from 'react-router-dom'                      // Routing.
-import { AnimatePresence, motion } from 'framer-motion'                 // Modal + exit animations.
-import { toast } from 'react-toastify'                                 // Toasts.
-import api from '../../api/client'                                       // Axios instance.
-import StatusBadge from '../../components/StatusBadge'                 // Status pill.
-import { formatDate, formatTimeRange } from '../../utils/format'       // Helpers.
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { toast } from 'react-toastify'
+import api from '../../api/client'
+import StatusBadge from '../../components/StatusBadge'
+import { formatDate, formatTimeRange } from '../../utils/format'
 
-const nextStatuses = {                                                 // Allowed transitions (mirror of backend).
+const nextStatuses = {
   requested: ['confirmed', 'cancelled'],
   confirmed: ['shoot_completed', 'cancelled'],
   shoot_completed: ['proofs_ready'],
@@ -18,24 +18,24 @@ const nextStatuses = {                                                 // Allowe
   cancelled: [],
 }
 
-export default function AdminBookingDetail() {                         // Page component.
-  const { id } = useParams()                                            // Booking ID.
-  const [booking, setBooking] = useState(null)                          // Booking data.
-  const [loading, setLoading] = useState(true)                          // Loading flag.
-  const [files, setFiles] = useState([])                                // Files queued for upload.
-  const [dragging, setDragging] = useState(false)                       // Drag hover state.
-  const [uploadProgress, setUploadProgress] = useState(null)            // Upload progress percentage (null = idle).
-  const [uploading, setUploading] = useState(false)                     // Uploading flag.
-  const [confirmDelete, setConfirmDelete] = useState(null)              // Asset pending delete.
-  const [unlocking, setUnlocking] = useState(false)                     // Unlock toggle spinner.
-  const [confirmUnlock, setConfirmUnlock] = useState(null)              // Unlock confirmation modal ("selected" or "all").
-  const [statusDrawerOpen, setStatusDrawerOpen] = useState(false)       // Status drawer.
-  const [newStatus, setNewStatus] = useState('')                        // New status in drawer.
-  const [statusComment, setStatusComment] = useState('')                // Comment in drawer.
-  const [statusSubmitting, setStatusSubmitting] = useState(false)       // Status submit flag.
-  const fileInputRef = useRef(null)                                     // Hidden file input.
+export default function AdminBookingDetail() {
+  const { id } = useParams()
+  const [booking, setBooking] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [files, setFiles] = useState([])
+  const [dragging, setDragging] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(null)
+  const [uploading, setUploading] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(null)
+  const [unlocking, setUnlocking] = useState(false)
+  const [confirmUnlock, setConfirmUnlock] = useState(null)
+  const [statusDrawerOpen, setStatusDrawerOpen] = useState(false)
+  const [newStatus, setNewStatus] = useState('')
+  const [statusComment, setStatusComment] = useState('')
+  const [statusSubmitting, setStatusSubmitting] = useState(false)
+  const fileInputRef = useRef(null)
 
-  async function refresh() {                                            // Silent refresh.
+  async function refresh() {
     try {
       const res = await api.get(`/admin/bookings/${id}`)
       setBooking(res.data.data)
@@ -44,7 +44,7 @@ export default function AdminBookingDetail() {                         // Page c
     }
   }
 
-  useEffect(() => {                                                     // Initial fetch.
+  useEffect(() => {
     let cancelled = false
     api.get(`/admin/bookings/${id}`)
       .then((res) => { if (!cancelled) setBooking(res.data.data) })
@@ -53,32 +53,32 @@ export default function AdminBookingDetail() {                         // Page c
     return () => { cancelled = true }
   }, [id])
 
-  function addFiles(list) {                                             // Add files to upload queue.
-    const incoming = Array.from(list).filter((f) => f.type.startsWith('image/'))  // Only images.
+  function addFiles(list) {
+    const incoming = Array.from(list).filter((f) => f.type.startsWith('image/'))
     if (incoming.length === 0) return
-    setFiles((prev) => [...prev, ...incoming])                          // Append to queue.
+    setFiles((prev) => [...prev, ...incoming])
   }
 
-  function removeFile(index) {                                          // Remove one queued file.
+  function removeFile(index) {
     setFiles((prev) => prev.filter((_, i) => i !== index))
   }
 
-  async function handleUpload() {                                       // Upload the queue.
+  async function handleUpload() {
     if (files.length === 0) return
     setUploading(true)
     setUploadProgress(0)
     try {
-      const fd = new FormData()                                         // Multipart form.
-      files.forEach((f) => fd.append('files[]', f))                     // Attach all files.
-      await api.post(`/admin/bookings/${id}/media`, fd, {               // POST multipart.
-        onUploadProgress: (e) => {                                      // Track progress.
+      const fd = new FormData()
+      files.forEach((f) => fd.append('files[]', f))
+      await api.post(`/admin/bookings/${id}/media`, fd, {
+        onUploadProgress: (e) => {
           if (e.total) setUploadProgress(Math.round((e.loaded / e.total) * 100))
         },
       })
       toast.success(`${files.length} file(s) uploaded and watermarked.`)
-      setFiles([])                                                      // Clear queue.
-      setUploadProgress(null)                                           // Reset bar.
-      await refresh()                                                   // Refresh booking + media.
+      setFiles([])
+      setUploadProgress(null)
+      await refresh()
     } catch (err) {
       const data = err?.response?.data
       toast.error(data?.errors ? Object.values(data.errors).flat()[0] : (data?.message || 'Upload failed.'))
@@ -87,9 +87,9 @@ export default function AdminBookingDetail() {                         // Page c
     }
   }
 
-  async function handleDelete(asset) {                                  // Delete one media asset.
+  async function handleDelete(asset) {
     try {
-      await api.delete(`/admin/media/${asset.id}`)                      // DELETE endpoint.
+      await api.delete(`/admin/media/${asset.id}`)
       toast.success('Media asset deleted.')
       setConfirmDelete(null)
       await refresh()
@@ -98,7 +98,7 @@ export default function AdminBookingDetail() {                         // Page c
     }
   }
 
-  async function handleUnlock(scope) {                                  // Unlock downloads.
+  async function handleUnlock(scope) {
     setUnlocking(true)
     try {
       const res = await api.patch(`/admin/bookings/${id}/media/unlock`, { all: scope === 'all' })
@@ -112,13 +112,13 @@ export default function AdminBookingDetail() {                         // Page c
     }
   }
 
-  function openStatusDrawer() {                                         // Open status drawer.
-    setNewStatus((nextStatuses[booking.status] || [])[0] || '')         // Preselect first allowed.
+  function openStatusDrawer() {
+    setNewStatus((nextStatuses[booking.status] || [])[0] || '')
     setStatusComment('')
     setStatusDrawerOpen(true)
   }
 
-  async function submitStatus(e) {                                      // Apply status transition.
+  async function submitStatus(e) {
     e.preventDefault()
     if (!newStatus) { toast.error('Choose a status.'); return }
     setStatusSubmitting(true)
@@ -135,61 +135,65 @@ export default function AdminBookingDetail() {                         // Page c
     }
   }
 
+  const hideIfBroken = (e) => { e.currentTarget.style.display = 'none' }
+  const inputClass =
+    'w-full rounded-md border border-lake/20 bg-navy/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun'
+
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-24 animate-pulse rounded-lg bg-slate-100 motion-reduce:animate-none" />
-        <div className="h-64 animate-pulse rounded-lg bg-slate-100 motion-reduce:animate-none" />
+        <div className="h-24 animate-pulse rounded-2xl border border-lake/10 bg-navy-surface/40 motion-reduce:animate-none" />
+        <div className="h-64 animate-pulse rounded-2xl border border-lake/10 bg-navy-surface/40 motion-reduce:animate-none" />
       </div>
     )
   }
 
-  if (!booking) {                                                       // Not found.
+  if (!booking) {
     return (
-      <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
-        <p className="text-slate-600">Booking not found.</p>
-        <Link to="/admin/bookings" className="mt-2 inline-block text-sm font-medium text-slate-900 underline">
+      <div className="rounded-2xl border border-dashed border-lake/20 bg-navy/40 p-10 text-center">
+        <p className="text-slate-400">Booking not found.</p>
+        <Link to="/admin/bookings" className="mt-2 inline-block text-sm font-medium text-sun underline-offset-4 hover:underline">
           Back to all bookings
         </Link>
       </div>
     )
   }
 
-  const invoice = booking.invoice                                       // Shortcut.
-  const assets = booking.media_assets || []                             // Gallery.
-  const selectedAssets = assets.filter((a) => a.is_selected_by_client)  // Client picks.
-  const unlockedCount = assets.filter((a) => a.is_unlocked_for_download).length  // Unlocked count.
-  const allowedNext = nextStatuses[booking.status] || []                // Allowed transitions.
+  const invoice = booking.invoice
+  const assets = booking.media_assets || []
+  const selectedAssets = assets.filter((a) => a.is_selected_by_client)
+  const unlockedCount = assets.filter((a) => a.is_unlocked_for_download).length
+  const allowedNext = nextStatuses[booking.status] || []
 
   return (
     <div>
       {/* Header */}
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link to="/admin/bookings" className="text-sm text-slate-500 hover:text-slate-900">← All bookings</Link>
-          <div className="mt-1 flex items-center gap-2">
-            <h1 className="text-2xl font-semibold text-slate-900">{booking.package?.title}</h1>
-            <StatusBadge status={booking.status} size="md" />
+          <Link to="/admin/bookings" className="text-sm text-lake transition hover:text-white">← All bookings</Link>
+          <div className="mt-2 flex items-center gap-3">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-white">
+              {booking.package?.title}
+            </h1>
+            <StatusBadge status={booking.status} size="md" dark />
           </div>
-          <p className="mt-1 font-mono text-sm text-slate-600">{booking.reference_code}</p>
+          <p className="mt-1 font-mono text-sm text-slate-500">{booking.reference_code}</p>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={openStatusDrawer}
-            disabled={allowedNext.length === 0}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 active:scale-[0.98] disabled:opacity-60"
-          >
-            Change status
-          </button>
-        </div>
+        <button
+          onClick={openStatusDrawer}
+          disabled={allowedNext.length === 0}
+          className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60"
+        >
+          Change status
+        </button>
       </div>
 
       {/* Info grid */}
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         {/* Client */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Client</h2>
-          <div className="text-sm font-medium text-slate-900">{booking.client?.name}</div>
+        <div className="rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl">
+          <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake">Client</div>
+          <div className="text-sm font-medium text-white">{booking.client?.name}</div>
           <div className="text-xs text-slate-500">{booking.client?.email}</div>
           {booking.client?.company_name && (
             <div className="mt-1 text-xs text-slate-500">{booking.client.company_name}</div>
@@ -197,25 +201,25 @@ export default function AdminBookingDetail() {                         // Page c
         </div>
 
         {/* Shoot */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4 md:col-span-2">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Shoot</h2>
-          <dl className="space-y-1 text-sm">
-            <div className="flex gap-2"><dt className="w-24 shrink-0 text-slate-500">Date</dt><dd className="text-slate-900">{formatDate(booking.shoot_date)}</dd></div>
-            <div className="flex gap-2"><dt className="w-24 shrink-0 text-slate-500">Time</dt><dd className="text-slate-900">{formatTimeRange(booking.start_time, booking.end_time)}</dd></div>
-            <div className="flex gap-2"><dt className="w-24 shrink-0 text-slate-500">Location</dt><dd className="text-slate-900">{booking.location_address}</dd></div>
+        <div className="rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl md:col-span-2">
+          <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake">Shoot</div>
+          <dl className="space-y-1.5 text-sm">
+            <div className="flex gap-2"><dt className="w-24 shrink-0 text-slate-500">Date</dt><dd className="text-white">{formatDate(booking.shoot_date)}</dd></div>
+            <div className="flex gap-2"><dt className="w-24 shrink-0 text-slate-500">Time</dt><dd className="font-mono text-white">{formatTimeRange(booking.start_time, booking.end_time)}</dd></div>
+            <div className="flex gap-2"><dt className="w-24 shrink-0 text-slate-500">Location</dt><dd className="text-white">{booking.location_address}</dd></div>
             {booking.subject_details && Object.entries(booking.subject_details).filter(([, v]) => v).length > 0 && (
               <div className="flex gap-2">
                 <dt className="w-24 shrink-0 text-slate-500">Subject</dt>
-                <dd className="text-slate-900">
+                <dd className="text-white">
                   {Object.entries(booking.subject_details).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(' · ')}
                 </dd>
               </div>
             )}
           </dl>
           {booking.client_notes && (
-            <div className="mt-3 border-t border-slate-100 pt-3 text-sm">
+            <div className="mt-4 border-t border-lake/10 pt-3 text-sm">
               <span className="text-slate-500">Client notes: </span>
-              <span className="text-slate-700">{booking.client_notes}</span>
+              <span className="text-slate-300">{booking.client_notes}</span>
             </div>
           )}
         </div>
@@ -223,32 +227,32 @@ export default function AdminBookingDetail() {                         // Page c
 
       {/* Invoice */}
       {invoice && (
-        <div className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Invoice</h2>
+        <div className="mb-6 rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl">
+          <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-lake">Invoice</div>
           <div className="flex flex-wrap items-center gap-4">
-            <div className="font-mono text-sm text-slate-700">{invoice.invoice_number}</div>
-            <div className="text-sm text-slate-700">Total ${invoice.total_amount}</div>
-            <div className="text-sm text-slate-700">Deposit ${invoice.deposit_amount}</div>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-              invoice.payment_status === 'paid' ? 'bg-green-100 text-green-800'
-                : invoice.payment_status === 'deposit_paid' ? 'bg-amber-100 text-amber-800'
-                : 'bg-slate-100 text-slate-600'
+            <div className="font-mono text-sm text-slate-300">{invoice.invoice_number}</div>
+            <div className="text-sm text-slate-300">Total <span className="font-display text-white">${invoice.total_amount}</span></div>
+            <div className="text-sm text-slate-300">Deposit <span className="font-mono text-white">${invoice.deposit_amount}</span></div>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+              invoice.payment_status === 'paid' ? 'bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/25'
+                : invoice.payment_status === 'deposit_paid' ? 'bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25'
+                : 'bg-slate-400/15 text-slate-400 ring-1 ring-slate-400/25'
             }`}>
               {invoice.payment_status.replace('_', ' ')}
             </span>
             {invoice.paid_at && (
-              <span className="text-xs text-slate-500">Paid {new Date(invoice.paid_at).toLocaleDateString()}</span>
+              <span className="font-mono text-xs text-slate-500">Paid {new Date(invoice.paid_at).toLocaleDateString()}</span>
             )}
           </div>
         </div>
       )}
 
       {/* Proof uploader */}
-      <section className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Proof uploader</h2>
-          <span className="text-xs text-slate-500">
-            {assets.length} uploaded · {selectedAssets.length} selected by client · {unlockedCount} unlocked
+      <section className="mb-6 rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-xl font-semibold text-white">Proof uploader</h2>
+          <span className="font-mono text-xs text-slate-500">
+            {assets.length} uploaded · {selectedAssets.length} picked · {unlockedCount} unlocked
           </span>
         </div>
 
@@ -258,15 +262,17 @@ export default function AdminBookingDetail() {                         // Page c
           onDragLeave={() => setDragging(false)}
           onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files) }}
           onClick={() => fileInputRef.current?.click()}
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition ${
-            dragging ? 'border-slate-900 bg-slate-50' : 'border-slate-300 hover:border-slate-400'
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition ${
+            dragging ? 'border-sun bg-sun/5' : 'border-lake/30 hover:border-lake/60'
           }`}
         >
-          <div className="text-sm text-slate-600">Drop images here or click to choose</div>
-          <div className="mt-1 text-xs text-slate-500">JPEG / PNG / WebP · max 10 MB each</div>
+          <div className="text-sm text-slate-300">Drop images here or click to choose</div>
+          <div className="mt-1 font-mono text-xs text-slate-500">JPEG / PNG / WebP · max 10 MB each</div>
           <input
             ref={fileInputRef}
-            type="file" multiple accept="image/*"
+            type="file"
+            multiple
+            accept="image/*"
             className="hidden"
             onChange={(e) => addFiles(e.target.files)}
           />
@@ -276,12 +282,12 @@ export default function AdminBookingDetail() {                         // Page c
         {files.length > 0 && (
           <div className="mt-3 space-y-1">
             {files.map((f, i) => (
-              <div key={i} className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50 px-3 py-1.5 text-sm">
-                <span className="truncate text-slate-700">{f.name}</span>
+              <div key={i} className="flex items-center justify-between rounded-md border border-lake/15 bg-navy/40 px-3 py-1.5 text-sm">
+                <span className="truncate font-mono text-slate-300">{f.name}</span>
                 <button
                   onClick={() => removeFile(i)}
                   disabled={uploading}
-                  className="ml-3 text-xs text-red-600 hover:text-red-800 disabled:opacity-50"
+                  className="ml-3 text-xs text-red-400 transition hover:text-red-300 disabled:opacity-50"
                 >
                   Remove
                 </button>
@@ -292,12 +298,12 @@ export default function AdminBookingDetail() {                         // Page c
 
         {/* Progress bar */}
         {uploadProgress !== null && (
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-navy/60">
             <motion.div
-              className="h-full bg-slate-900"
+              className="h-full bg-sun"
               initial={{ width: 0 }}
               animate={{ width: `${uploadProgress}%` }}
-              transition={{ duration: 0.15, ease: 'linear' }}              // Smooth progress fill.
+              transition={{ duration: 0.15, ease: 'linear' }}
             />
           </div>
         )}
@@ -307,7 +313,7 @@ export default function AdminBookingDetail() {                         // Page c
           <button
             onClick={handleUpload}
             disabled={uploading}
-            className="mt-3 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 active:scale-[0.98] disabled:opacity-60"
+            className="mt-3 rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60"
           >
             {uploading ? `Uploading… ${uploadProgress}%` : `Upload ${files.length} file(s)`}
           </button>
@@ -316,21 +322,21 @@ export default function AdminBookingDetail() {                         // Page c
 
       {/* Media grid */}
       {assets.length > 0 && (
-        <section className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-slate-900">Proof gallery</h2>
+        <section className="mb-6 rounded-2xl border border-lake/20 bg-navy-deep/60 p-5 backdrop-blur-xl">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-semibold text-white">Proof gallery</h2>
             <div className="flex gap-2">
               <button
                 onClick={() => setConfirmUnlock('selected')}
                 disabled={selectedAssets.length === 0 || unlocking}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-md border border-lake/30 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-lake/10 disabled:opacity-40"
               >
                 Unlock selected ({selectedAssets.length})
               </button>
               <button
                 onClick={() => setConfirmUnlock('all')}
                 disabled={unlocking}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-md border border-lake/30 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-lake/10 disabled:opacity-40"
               >
                 Unlock all ({assets.length})
               </button>
@@ -339,32 +345,38 @@ export default function AdminBookingDetail() {                         // Page c
 
           <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {assets.map((asset) => (
-              <div key={asset.id} className="group relative overflow-hidden rounded-md border border-slate-200">
-                <div className="aspect-[4/3] w-full bg-slate-100">
-                  <img src={asset.preview_url} alt={asset.title} loading="lazy" className="h-full w-full object-cover" />
+              <div key={asset.id} className="group relative overflow-hidden rounded-md border border-lake/20 bg-navy">
+                <div className="aspect-[4/3] w-full bg-[#030812]">
+                  <img
+                    src={asset.preview_url}
+                    alt={asset.title}
+                    loading="lazy"
+                    onError={hideIfBroken}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
 
                 {/* Badges */}
                 <div className="absolute left-2 top-2 flex flex-col gap-1">
                   {asset.is_selected_by_client && (
-                    <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white shadow">♥ Picked</span>
+                    <span className="rounded-full bg-sun px-2 py-0.5 text-[10px] font-bold uppercase text-navy shadow">♥ Picked</span>
                   )}
                   {asset.is_unlocked_for_download && (
-                    <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white shadow">Unlocked</span>
+                    <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold uppercase text-white shadow">Unlocked</span>
                   )}
                 </div>
 
                 {/* Delete */}
                 <button
                   onClick={() => setConfirmDelete(asset)}
-                  className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-1 text-xs text-red-600 shadow hover:bg-white"
+                  className="absolute right-2 top-2 rounded-full border border-lake/30 bg-navy/80 px-2 py-1 text-xs text-red-400 backdrop-blur transition hover:bg-navy-surface"
                 >
                   ✕
                 </button>
 
                 {/* Retouch note */}
                 {asset.client_retouch_note && (
-                  <div className="border-t border-slate-100 bg-amber-50 p-2 text-xs text-amber-900">
+                  <div className="border-t border-lake/15 bg-sun/10 p-2 text-xs text-sun">
                     <span className="font-medium">Note:</span> {asset.client_retouch_note}
                   </div>
                 )}
@@ -376,11 +388,11 @@ export default function AdminBookingDetail() {                         // Page c
 
       {/* Timeline */}
       {booking.status_logs && booking.status_logs.length > 0 && (
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">Audit timeline</h2>
+        <section className="rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl">
+          <h2 className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-lake">Audit timeline</h2>
           <div className="relative pl-6">
             <motion.div
-              className="absolute left-2 top-2 bottom-2 w-px bg-slate-200"
+              className="absolute bottom-2 left-2 top-2 w-px bg-lake/30"
               initial={{ scaleY: 0 }} animate={{ scaleY: 1 }}
               style={{ transformOrigin: 'top' }}
               transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -388,17 +400,17 @@ export default function AdminBookingDetail() {                         // Page c
             <ul className="space-y-4">
               {booking.status_logs.map((log) => (
                 <li key={log.id} className="relative">
-                  <span className="absolute -left-[18px] top-1.5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-white bg-slate-900" />
+                  <span className="absolute -left-[18px] top-1.5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-navy-deep bg-sun" />
                   <div className="text-sm">
-                    <span className="font-medium text-slate-900">
+                    <span className="font-medium text-white">
                       {log.from_status ? `${log.from_status.replace('_', ' ')} → ` : ''}{log.to_status.replace('_', ' ')}
                     </span>
-                    <span className="ml-2 text-xs text-slate-500">
+                    <span className="ml-2 font-mono text-xs text-slate-500">
                       {new Date(log.created_at).toLocaleString()}
                       {log.changed_by?.name && ` · ${log.changed_by.name}`}
                     </span>
                   </div>
-                  {log.comment && <p className="mt-0.5 text-xs text-slate-600">{log.comment}</p>}
+                  {log.comment && <p className="mt-0.5 text-xs text-slate-400">{log.comment}</p>}
                 </li>
               ))}
             </ul>
@@ -406,18 +418,18 @@ export default function AdminBookingDetail() {                         // Page c
         </section>
       )}
 
-      {/* Delete confirm modal */}
+      {/* Delete confirm */}
       <AnimatePresence>
         {confirmDelete && (
           <>
-            <motion.div className="fixed inset-0 z-40 bg-slate-900/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setConfirmDelete(null)} />
+            <motion.div className="fixed inset-0 z-40 bg-navy-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setConfirmDelete(null)} />
             <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
-              <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-                <h3 className="mb-2 text-lg font-semibold text-slate-900">Delete media asset?</h3>
-                <p className="mb-4 text-sm text-slate-600">Both the preview and the private original will be removed.</p>
+              <div className="w-full max-w-sm rounded-2xl border border-lake/20 bg-navy-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <h3 className="mb-2 font-display text-lg font-semibold text-white">Delete media asset?</h3>
+                <p className="mb-4 text-sm text-slate-400">Both the preview and the private original will be removed.</p>
                 <div className="flex justify-end gap-3">
-                  <button onClick={() => setConfirmDelete(null)} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancel</button>
-                  <button onClick={() => handleDelete(confirmDelete)} className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 active:scale-[0.98]">Delete</button>
+                  <button onClick={() => setConfirmDelete(null)} className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 hover:bg-lake/10">Cancel</button>
+                  <button onClick={() => handleDelete(confirmDelete)} className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]">Delete</button>
                 </div>
               </div>
             </motion.div>
@@ -425,22 +437,22 @@ export default function AdminBookingDetail() {                         // Page c
         )}
       </AnimatePresence>
 
-      {/* Unlock confirm modal */}
+      {/* Unlock confirm */}
       <AnimatePresence>
         {confirmUnlock && (
           <>
-            <motion.div className="fixed inset-0 z-40 bg-slate-900/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setConfirmUnlock(null)} />
+            <motion.div className="fixed inset-0 z-40 bg-navy-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setConfirmUnlock(null)} />
             <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
-              <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
-                <h3 className="mb-2 text-lg font-semibold text-slate-900">Unlock downloads?</h3>
-                <p className="mb-4 text-sm text-slate-600">
+              <div className="w-full max-w-sm rounded-2xl border border-lake/20 bg-navy-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <h3 className="mb-2 font-display text-lg font-semibold text-white">Unlock downloads?</h3>
+                <p className="mb-4 text-sm text-slate-400">
                   {confirmUnlock === 'all'
                     ? `This will unlock all ${assets.length} assets for high-resolution download.`
                     : `This will unlock the ${selectedAssets.length} asset(s) the client picked.`}
                 </p>
                 <div className="flex justify-end gap-3">
-                  <button onClick={() => setConfirmUnlock(null)} disabled={unlocking} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60">Cancel</button>
-                  <button onClick={() => handleUnlock(confirmUnlock)} disabled={unlocking} className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60">
+                  <button onClick={() => setConfirmUnlock(null)} disabled={unlocking} className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 hover:bg-lake/10 disabled:opacity-60">Cancel</button>
+                  <button onClick={() => handleUnlock(confirmUnlock)} disabled={unlocking} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60">
                     {unlocking ? 'Unlocking…' : 'Unlock'}
                   </button>
                 </div>
@@ -454,31 +466,34 @@ export default function AdminBookingDetail() {                         // Page c
       <AnimatePresence>
         {statusDrawerOpen && (
           <>
-            <motion.div className="fixed inset-0 z-40 bg-slate-900/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setStatusDrawerOpen(false)} />
-            <motion.aside className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col bg-white shadow-xl" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.25, ease: 'easeOut' }}>
-              <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-                <h2 className="text-lg font-semibold text-slate-900">Change status</h2>
-                <button onClick={() => setStatusDrawerOpen(false)} className="text-sm text-slate-500 hover:text-slate-900">Close</button>
+            <motion.div className="fixed inset-0 z-40 bg-navy-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setStatusDrawerOpen(false)} />
+            <motion.aside className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col border-l border-lake/20 bg-navy-surface shadow-2xl" initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.25, ease: 'easeOut' }}>
+              <div className="flex items-center justify-between border-b border-lake/15 px-6 py-4">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-lake">Change status</div>
+                  <h2 className="mt-1 font-display text-lg font-semibold text-white">{booking.reference_code}</h2>
+                </div>
+                <button onClick={() => setStatusDrawerOpen(false)} className="text-sm text-slate-400 transition hover:text-white">Close</button>
               </div>
               <form onSubmit={submitStatus} className="flex flex-1 flex-col overflow-y-auto p-6">
                 <div className="mb-4">
-                  <div className="text-xs uppercase tracking-wide text-slate-500">Current status</div>
-                  <div className="mt-1"><StatusBadge status={booking.status} /></div>
+                  <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">Current</div>
+                  <StatusBadge status={booking.status} dark />
                 </div>
                 <div className="mb-4">
-                  <label className="mb-1 block text-sm font-medium text-slate-700">New status</label>
-                  <select value={newStatus} onChange={(e) => setNewStatus(e.target.value)} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900">
+                  <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">New status</label>
+                  <select value={newStatus} onChange={(e) => setNewStatus(e.target.value)} className={inputClass}>
                     <option value="">— Choose —</option>
                     {allowedNext.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
                   </select>
                 </div>
                 <div className="mb-4">
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Comment (optional)</label>
-                  <textarea rows={3} value={statusComment} onChange={(e) => setStatusComment(e.target.value)} className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900" />
+                  <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Comment (optional)</label>
+                  <textarea rows={3} value={statusComment} onChange={(e) => setStatusComment(e.target.value)} className={inputClass} />
                 </div>
                 <div className="mt-auto flex justify-end gap-3 pt-4">
-                  <button type="button" onClick={() => setStatusDrawerOpen(false)} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancel</button>
-                  <button type="submit" disabled={statusSubmitting || !newStatus} className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 active:scale-[0.98] disabled:opacity-60">
+                  <button type="button" onClick={() => setStatusDrawerOpen(false)} className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 hover:bg-lake/10">Cancel</button>
+                  <button type="submit" disabled={statusSubmitting || !newStatus} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60">
                     {statusSubmitting ? 'Saving…' : 'Update status'}
                   </button>
                 </div>

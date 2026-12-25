@@ -1,88 +1,65 @@
-// File purpose: admin package management — create, edit, archive/delete packages.
+// File purpose: admin package CRUD — dark table, glass create/edit modal, delete confirm.
 
-import { useEffect, useState } from 'react'                            // React hooks.
-import { AnimatePresence, motion } from 'framer-motion'                 // Modal + row exit animations.
-import { toast } from 'react-toastify'                                 // Toasts.
-import api from '../../api/client'                                       // Axios instance.
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { toast } from 'react-toastify'
+import api from '../../api/client'
 
-const emptyForm = {                                                    // Default form values for a new package.
-  title: '',
-  category: 'automotive',
-  description: '',
-  base_price: '',
-  deposit_percent: 30,
-  duration_minutes: 90,
-  included_photos: 20,
-  turnaround_days: 5,
-  cover_image_path: '',
-  is_featured: false,
-  is_active: true,
+const emptyForm = {
+  title: '', category: 'automotive', description: '',
+  base_price: '', deposit_percent: 30, duration_minutes: 90,
+  included_photos: 20, turnaround_days: 5, cover_image_path: '',
+  is_featured: false, is_active: true,
 }
 
-export default function AdminPackages() {                              // Admin packages page.
-  const [packages, setPackages] = useState([])                         // All packages.
-  const [loading, setLoading] = useState(true)                         // Loading flag.
-  const [showModal, setShowModal] = useState(false)                    // Modal open/closed.
-  const [editing, setEditing] = useState(null)                         // Package being edited (null = create).
-  const [form, setForm] = useState(emptyForm)                          // Form fields.
-  const [coverFile, setCoverFile] = useState(null)                     // Optional uploaded cover image.
-  const [submitting, setSubmitting] = useState(false)                  // Submit in flight.
-  const [confirmDelete, setConfirmDelete] = useState(null)             // Package pending delete confirmation.
+export default function AdminPackages() {
+  const [packages, setPackages] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [showModal, setShowModal] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [form, setForm] = useState(emptyForm)
+  const [coverFile, setCoverFile] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(null)
 
-  // Initial load — inline inside useEffect so no sync setState / missing deps lint errors
-  useEffect(() => {                                                    // Runs once on mount.
-    let cancelled = false                                              // Unmount guard.
-    api.get('/admin/packages')                                         // Fetch all packages (admin endpoint).
+  useEffect(() => {
+    let cancelled = false
+    api.get('/admin/packages')
       .then((res) => { if (!cancelled) setPackages(res.data.data || []) })
       .catch((err) => { if (!cancelled) toast.error(err?.response?.data?.message || 'Could not load packages.') })
-      .finally(() => { if (!cancelled) setLoading(false) })            // Stop loading.
-    return () => { cancelled = true }                                  // Cleanup on unmount.
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
   }, [])
 
-  async function refreshPackages() {                                   // Silent refresh after create/edit/delete.
+  async function refreshPackages() {
     try {
-      const res = await api.get('/admin/packages')                     // Admin list (includes inactive).
-      setPackages(res.data.data || [])                                 // Update table data.
+      const res = await api.get('/admin/packages')
+      setPackages(res.data.data || [])
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Could not refresh packages.')
     }
   }
 
-  function openCreate() {                                              // Open modal in create mode.
-    setEditing(null)
-    setForm(emptyForm)
-    setCoverFile(null)
-    setShowModal(true)
-  }
-
-  function openEdit(pkg) {                                             // Open modal in edit mode.
+  function openCreate() { setEditing(null); setForm(emptyForm); setCoverFile(null); setShowModal(true) }
+  function openEdit(pkg) {
     setEditing(pkg)
     setForm({
-      title: pkg.title || '',
-      category: pkg.category || 'automotive',
-      description: pkg.description || '',
-      base_price: pkg.base_price ?? '',
-      deposit_percent: pkg.deposit_percent ?? 30,
-      duration_minutes: pkg.duration_minutes ?? 90,
-      included_photos: pkg.included_photos ?? 20,
-      turnaround_days: pkg.turnaround_days ?? 5,
+      title: pkg.title || '', category: pkg.category || 'automotive',
+      description: pkg.description || '', base_price: pkg.base_price ?? '',
+      deposit_percent: pkg.deposit_percent ?? 30, duration_minutes: pkg.duration_minutes ?? 90,
+      included_photos: pkg.included_photos ?? 20, turnaround_days: pkg.turnaround_days ?? 5,
       cover_image_path: pkg.cover_image_path || '',
-      is_featured: Boolean(pkg.is_featured),
-      is_active: Boolean(pkg.is_active),
+      is_featured: Boolean(pkg.is_featured), is_active: Boolean(pkg.is_active),
     })
-    setCoverFile(null)
-    setShowModal(true)
+    setCoverFile(null); setShowModal(true)
   }
+  function updateField(field, value) { setForm((f) => ({ ...f, [field]: value })) }
 
-  function updateField(field, value) {                                 // Update one form field.
-    setForm((f) => ({ ...f, [field]: value }))
-  }
-
-  async function handleSubmit(e) {                                     // Submit create/edit form.
+  async function handleSubmit(e) {
     e.preventDefault()
     setSubmitting(true)
     try {
-      const fd = new FormData()                                        // Use FormData so optional image file works.
+      const fd = new FormData()
       fd.append('title', form.title)
       fd.append('category', form.category)
       fd.append('description', form.description)
@@ -94,27 +71,24 @@ export default function AdminPackages() {                              // Admin 
       if (form.cover_image_path) fd.append('cover_image_path', form.cover_image_path)
       fd.append('is_featured', form.is_featured ? '1' : '0')
       fd.append('is_active', form.is_active ? '1' : '0')
-      if (coverFile) fd.append('cover_image', coverFile)               // Attach image file if chosen.
+      if (coverFile) fd.append('cover_image', coverFile)
 
-      if (editing) {                                                   // Edit existing package.
-        await api.post(`/admin/packages/${editing.id}`, fd)            // Backend uses POST for update.
+      if (editing) {
+        await api.post(`/admin/packages/${editing.id}`, fd)
         toast.success('Package updated.')
-      } else {                                                         // Create new package.
+      } else {
         await api.post('/admin/packages', fd)
         toast.success('Package created.')
       }
       setShowModal(false)
-      await refreshPackages()                                          // Refresh table.
+      await refreshPackages()
     } catch (err) {
       const data = err?.response?.data
-      const msg = data?.message || 'Save failed.'
-      toast.error(data?.errors ? Object.values(data.errors).flat()[0] : msg)
-    } finally {
-      setSubmitting(false)
-    }
+      toast.error(data?.errors ? Object.values(data.errors).flat()[0] : (data?.message || 'Save failed.'))
+    } finally { setSubmitting(false) }
   }
 
-  async function handleDelete(pkg) {                                   // Delete/archive package.
+  async function handleDelete(pkg) {
     try {
       const res = await api.delete(`/admin/packages/${pkg.id}`)
       toast.success(res.data.message || 'Package deleted.')
@@ -126,35 +100,31 @@ export default function AdminPackages() {                              // Admin 
   }
 
   const inputClass =
-    'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900'
+    'w-full rounded-md border border-lake/20 bg-navy/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun'
 
   return (
     <div>
-      {/* Header row */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Packages</h1>
-          <p className="text-sm text-slate-500">Create, edit, feature, or archive shoot packages.</p>
+          <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Catalog</div>
+          <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Packages</h1>
+          <p className="mt-1 text-sm text-slate-400">Create, edit, feature, or archive shoot packages.</p>
         </div>
-        <button
-          onClick={openCreate}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 active:scale-[0.98]"
-        >
+        <button onClick={openCreate} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98]">
           New package
         </button>
       </div>
 
-      {/* Table */}
       {loading ? (
         <div className="space-y-2">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-12 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+            <div key={n} className="h-12 animate-pulse rounded-md bg-navy-surface/40 motion-reduce:animate-none" />
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-lake/20 bg-navy-surface/40 backdrop-blur-xl">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="border-b border-lake/15 bg-navy/60 font-mono text-[10px] uppercase tracking-wider text-lake">
               <tr>
                 <th className="px-4 py-3">Title</th>
                 <th className="px-4 py-3">Category</th>
@@ -168,47 +138,29 @@ export default function AdminPackages() {                              // Admin 
             <tbody>
               <AnimatePresence>
                 {packages.map((pkg) => (
-                  <motion.tr
-                    key={pkg.id}
-                    initial={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="border-b border-slate-100 last:border-0"
-                  >
-                    <td className="px-4 py-3 font-medium text-slate-900">
+                  <motion.tr key={pkg.id} initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+                    className="border-b border-lake/10 last:border-0">
+                    <td className="px-4 py-3 font-medium text-white">
                       {pkg.title}
                       {pkg.is_featured && (
-                        <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-                          Featured
-                        </span>
+                        <span className="ml-2 rounded-full bg-sun/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sun">Featured</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 capitalize text-slate-600">{pkg.category.replace('_', ' ')}</td>
-                    <td className="px-4 py-3 text-slate-700">${pkg.base_price}</td>
-                    <td className="px-4 py-3 text-slate-700">{pkg.deposit_percent}%</td>
-                    <td className="px-4 py-3 text-slate-700">{pkg.included_photos}</td>
+                    <td className="px-4 py-3 capitalize text-slate-400">{pkg.category.replace('_', ' ')}</td>
+                    <td className="px-4 py-3 font-mono text-slate-300">${pkg.base_price}</td>
+                    <td className="px-4 py-3 font-mono text-slate-300">{pkg.deposit_percent}%</td>
+                    <td className="px-4 py-3 font-mono text-slate-300">{pkg.included_photos}</td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                          pkg.is_active ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                        pkg.is_active ? 'bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/25'
+                          : 'bg-slate-400/15 text-slate-400 ring-1 ring-slate-400/25'
+                      }`}>
                         {pkg.is_active ? 'Active' : 'Archived'}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => openEdit(pkg)}
-                        className="mr-3 text-sm text-slate-600 hover:text-slate-900"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => setConfirmDelete(pkg)}
-                        className="text-sm text-red-600 hover:text-red-800"
-                      >
-                        Delete
-                      </button>
+                      <button onClick={() => openEdit(pkg)} className="mr-3 text-sm text-lake transition hover:text-white">Edit</button>
+                      <button onClick={() => setConfirmDelete(pkg)} className="text-sm text-red-400 transition hover:text-red-300">Delete</button>
                     </td>
                   </motion.tr>
                 ))}
@@ -216,7 +168,7 @@ export default function AdminPackages() {                              // Admin 
             </tbody>
           </table>
           {packages.length === 0 && (
-            <div className="p-8 text-center text-sm text-slate-500">No packages yet.</div>
+            <div className="p-8 text-center text-sm text-slate-400">No packages yet.</div>
           )}
         </div>
       )}
@@ -225,188 +177,81 @@ export default function AdminPackages() {                              // Admin 
       <AnimatePresence>
         {showModal && (
           <>
-            <motion.div
-              className="fixed inset-0 z-40 bg-slate-900/50"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setShowModal(false)}
-            />
-            <motion.div
-              className="fixed inset-0 z-50 flex items-center justify-center p-4"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-            >
-              <div
-                className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-6 shadow-xl"
-                onClick={(e) => e.stopPropagation()}
-              >
+            <motion.div className="fixed inset-0 z-40 bg-navy-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setShowModal(false)} />
+            <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+              <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-lake/20 bg-navy-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="font-display text-lg font-semibold text-white">
                     {editing ? 'Edit package' : 'New package'}
                   </h2>
-                  <button
-                    onClick={() => setShowModal(false)}
-                    className="text-sm text-slate-500 hover:text-slate-900"
-                  >
-                    Close
-                  </button>
+                  <button onClick={() => setShowModal(false)} className="text-sm text-slate-400 transition hover:text-white">Close</button>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">Title</label>
-                    <input
-                      type="text"
-                      value={form.title}
-                      onChange={(e) => updateField('title', e.target.value)}
-                      required
-                      className={inputClass}
-                    />
+                    <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Title</label>
+                    <input type="text" value={form.title} onChange={(e) => updateField('title', e.target.value)} required className={inputClass} />
                   </div>
-
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700">Category</label>
-                      <select
-                        value={form.category}
-                        onChange={(e) => updateField('category', e.target.value)}
-                        className={inputClass}
-                      >
+                      <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Category</label>
+                      <select value={form.category} onChange={(e) => updateField('category', e.target.value)} className={inputClass}>
                         <option value="automotive">Automotive</option>
                         <option value="motorcycle">Motorcycle</option>
                         <option value="real_estate">Real Estate</option>
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700">Base price ($)</label>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={form.base_price}
-                        onChange={(e) => updateField('base_price', e.target.value)}
-                        required
-                        className={inputClass}
-                      />
+                      <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Base price ($)</label>
+                      <input type="number" min="0" step="0.01" value={form.base_price} onChange={(e) => updateField('base_price', e.target.value)} required className={inputClass} />
                     </div>
                   </div>
-
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">Description</label>
-                    <textarea
-                      rows={3}
-                      value={form.description}
-                      onChange={(e) => updateField('description', e.target.value)}
-                      required
-                      className={inputClass}
-                    />
+                    <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Description</label>
+                    <textarea rows={3} value={form.description} onChange={(e) => updateField('description', e.target.value)} required className={inputClass} />
                   </div>
-
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700">Deposit %</label>
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={form.deposit_percent}
-                        onChange={(e) => updateField('deposit_percent', e.target.value)}
-                        className={inputClass}
-                      />
+                      <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Deposit %</label>
+                      <input type="number" min="0" max="100" value={form.deposit_percent} onChange={(e) => updateField('deposit_percent', e.target.value)} className={inputClass} />
                     </div>
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700">Minutes</label>
-                      <input
-                        type="number"
-                        min="15"
-                        value={form.duration_minutes}
-                        onChange={(e) => updateField('duration_minutes', e.target.value)}
-                        className={inputClass}
-                      />
+                      <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Minutes</label>
+                      <input type="number" min="15" value={form.duration_minutes} onChange={(e) => updateField('duration_minutes', e.target.value)} className={inputClass} />
                     </div>
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700">Photos</label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={form.included_photos}
-                        onChange={(e) => updateField('included_photos', e.target.value)}
-                        className={inputClass}
-                      />
+                      <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Photos</label>
+                      <input type="number" min="1" value={form.included_photos} onChange={(e) => updateField('included_photos', e.target.value)} className={inputClass} />
                     </div>
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700">Turnaround days</label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={form.turnaround_days}
-                        onChange={(e) => updateField('turnaround_days', e.target.value)}
-                        className={inputClass}
-                      />
+                      <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Turnaround</label>
+                      <input type="number" min="1" value={form.turnaround_days} onChange={(e) => updateField('turnaround_days', e.target.value)} className={inputClass} />
                     </div>
                   </div>
-
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">
-                      Cover image path (optional)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.cover_image_path}
-                      onChange={(e) => updateField('cover_image_path', e.target.value)}
-                      placeholder="images/packages/automotive.jpg or upload below"
-                      className={inputClass}
-                    />
+                    <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Cover image path</label>
+                    <input type="text" value={form.cover_image_path} onChange={(e) => updateField('cover_image_path', e.target.value)}
+                      placeholder="https://... or images/packages/file.jpg" className={inputClass} />
                   </div>
-
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700">
-                      Or upload cover image
-                    </label>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
+                    <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Or upload cover</label>
+                    <input type="file" accept="image/jpeg,image/png,image/webp"
                       onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
-                      className="block w-full text-sm text-slate-600"
-                    />
+                      className="block w-full text-sm text-slate-400 file:mr-3 file:rounded-md file:border-0 file:bg-sun file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-navy" />
                   </div>
-
                   <div className="flex items-center gap-6">
-                    <label className="flex items-center gap-2 text-sm text-slate-700">
-                      <input
-                        type="checkbox"
-                        checked={form.is_featured}
-                        onChange={(e) => updateField('is_featured', e.target.checked)}
-                      />
+                    <label className="flex items-center gap-2 text-sm text-slate-300">
+                      <input type="checkbox" checked={form.is_featured} onChange={(e) => updateField('is_featured', e.target.checked)} />
                       Featured
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-slate-700">
-                      <input
-                        type="checkbox"
-                        checked={form.is_active}
-                        onChange={(e) => updateField('is_active', e.target.checked)}
-                      />
+                    <label className="flex items-center gap-2 text-sm text-slate-300">
+                      <input type="checkbox" checked={form.is_active} onChange={(e) => updateField('is_active', e.target.checked)} />
                       Active (visible to clients)
                     </label>
                   </div>
-
                   <div className="flex justify-end gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowModal(false)}
-                      className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 active:scale-[0.98] disabled:opacity-60"
-                    >
+                    <button type="button" onClick={() => setShowModal(false)} className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 hover:bg-lake/10">Cancel</button>
+                    <button type="submit" disabled={submitting} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60">
                       {submitting ? 'Saving…' : editing ? 'Save changes' : 'Create package'}
                     </button>
                   </div>
@@ -417,44 +262,20 @@ export default function AdminPackages() {                              // Admin 
         )}
       </AnimatePresence>
 
-      {/* Delete confirm modal */}
+      {/* Delete confirm */}
       <AnimatePresence>
         {confirmDelete && (
           <>
-            <motion.div
-              className="fixed inset-0 z-40 bg-slate-900/50"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setConfirmDelete(null)}
-            />
-            <motion.div
-              className="fixed inset-0 z-50 flex items-center justify-center p-4"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-            >
-              <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl">
-                <h3 className="mb-2 text-lg font-semibold text-slate-900">Delete package?</h3>
-                <p className="mb-4 text-sm text-slate-600">
-                  “{confirmDelete.title}” will be removed. If it has historical bookings, it will be
-                  archived instead.
+            <motion.div className="fixed inset-0 z-40 bg-navy-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setConfirmDelete(null)} />
+            <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+              <div className="w-full max-w-sm rounded-2xl border border-lake/20 bg-navy-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <h3 className="mb-2 font-display text-lg font-semibold text-white">Delete package?</h3>
+                <p className="mb-4 text-sm text-slate-400">
+                  “{confirmDelete.title}” will be removed. If it has historical bookings, it will be archived instead.
                 </p>
                 <div className="flex justify-end gap-3">
-                  <button
-                    onClick={() => setConfirmDelete(null)}
-                    className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => handleDelete(confirmDelete)}
-                    className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 active:scale-[0.98]"
-                  >
-                    Delete
-                  </button>
+                  <button onClick={() => setConfirmDelete(null)} className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 hover:bg-lake/10">Cancel</button>
+                  <button onClick={() => handleDelete(confirmDelete)} className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]">Delete</button>
                 </div>
               </div>
             </motion.div>
