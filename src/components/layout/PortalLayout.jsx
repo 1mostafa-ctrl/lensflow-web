@@ -49,8 +49,8 @@ export default function PortalLayout() {
         </header>
       </div>
 
-      {/* Content container */}
-      <main className="relative z-[2] mx-auto w-full max-w-6xl flex-1 p-6 md:p-8">
+      {/* Content container — no z-index here so fixed modals/lightboxes sit above the navbar */}
+      <main className="mx-auto w-full max-w-6xl flex-1 p-6 md:p-8">
         <Outlet />
       </main>
     </div>
