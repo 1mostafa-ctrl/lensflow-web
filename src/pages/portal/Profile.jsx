@@ -1,101 +1,86 @@
-// File purpose: client profile page — update name/phone/company and change password.
+// File purpose: client profile — dark forms for contact info + password.
 
-import { useState } from 'react'                                        // Form state.
-import { toast } from 'react-toastify'                                 // Toasts.
-import api from '../../api/client'                                       // Axios instance.
-import { useAuth } from '../../context/AuthContext'                     // Auth state.
+import { useState } from 'react'
+import { toast } from 'react-toastify'
+import api from '../../api/client'
+import { useAuth } from '../../context/AuthContext'
 
-export default function Profile() {                                     // Page component.
-  const { user, refreshUser } = useAuth()                               // Current user + refresh helper.
+export default function Profile() {
+  const { user, refreshUser } = useAuth()
 
-  // Profile fields (initialized from current user)
-  const [name, setName] = useState(user?.name || '')                    // Name field.
-  const [phone, setPhone] = useState(user?.phone || '')                 // Phone field.
-  const [company, setCompany] = useState(user?.company_name || '')      // Company field.
-  const [savingProfile, setSavingProfile] = useState(false)             // Saving profile flag.
+  const [name, setName] = useState(user?.name || '')
+  const [phone, setPhone] = useState(user?.phone || '')
+  const [company, setCompany] = useState(user?.company_name || '')
+  const [savingProfile, setSavingProfile] = useState(false)
 
-  // Password fields
-  const [currentPwd, setCurrentPwd] = useState('')                      // Current password.
-  const [newPwd, setNewPwd] = useState('')                              // New password.
-  const [confirmPwd, setConfirmPwd] = useState('')                      // Confirm new password.
-  const [savingPwd, setSavingPwd] = useState(false)                     // Saving password flag.
+  const [currentPwd, setCurrentPwd] = useState('')
+  const [newPwd, setNewPwd] = useState('')
+  const [confirmPwd, setConfirmPwd] = useState('')
+  const [savingPwd, setSavingPwd] = useState(false)
 
-  async function handleProfile(e) {                                     // Submit profile update.
+  async function handleProfile(e) {
     e.preventDefault()
     setSavingProfile(true)
     try {
-      await api.patch('/users/profile', {                               // PATCH /users/profile.
-        name,
-        phone: phone || null,
-        company_name: company || null,
-      })
-      await refreshUser()                                               // Sync AuthContext user.
+      await api.patch('/users/profile', { name, phone: phone || null, company_name: company || null })
+      await refreshUser()
       toast.success('Profile updated.')
     } catch (err) {
       const data = err?.response?.data
       toast.error(data?.errors ? Object.values(data.errors).flat()[0] : (data?.message || 'Could not update profile.'))
-    } finally {
-      setSavingProfile(false)
-    }
+    } finally { setSavingProfile(false) }
   }
 
-  async function handlePassword(e) {                                    // Submit password change.
+  async function handlePassword(e) {
     e.preventDefault()
-    if (newPwd !== confirmPwd) {                                        // Client-side match check.
-      toast.error('Passwords do not match.')
-      return
-    }
+    if (newPwd !== confirmPwd) { toast.error('Passwords do not match.'); return }
     setSavingPwd(true)
     try {
-      await api.patch('/users/profile', {                               // Same endpoint, different fields.
+      await api.patch('/users/profile', {
         current_password: currentPwd,
         password: newPwd,
         password_confirmation: confirmPwd,
       })
-      setCurrentPwd('')
-      setNewPwd('')
-      setConfirmPwd('')
+      setCurrentPwd(''); setNewPwd(''); setConfirmPwd('')
       toast.success('Password changed.')
     } catch (err) {
       const data = err?.response?.data
       toast.error(data?.errors ? Object.values(data.errors).flat()[0] : (data?.message || 'Could not change password.'))
-    } finally {
-      setSavingPwd(false)
-    }
+    } finally { setSavingPwd(false) }
   }
 
   const inputClass =
-    'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900'
+    'w-full rounded-md border border-lake/20 bg-navy-surface/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun'
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      {/* Header */}
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Profile</h1>
-        <p className="text-sm text-slate-500">Update your details and password.</p>
+        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Account</div>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Profile</h1>
+        <p className="mt-1 text-sm text-slate-400">Update your details and password.</p>
       </div>
 
-      {/* Account info read-only */}
-      <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
-        <div className="text-xs uppercase tracking-wide text-slate-500">Account</div>
-        <div className="mt-2 font-medium text-slate-900">{user?.email}</div>
-        <div className="mt-1 text-xs capitalize text-slate-500">Role: {user?.role}</div>
+      {/* Account info */}
+      <div className="rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl">
+        <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-lake">Account</div>
+        <div className="mt-2 font-mono text-white">{user?.email}</div>
+        <div className="mt-1 font-mono text-xs capitalize text-slate-500">Role · {user?.role}</div>
       </div>
 
-      {/* Profile form */}
-      <form onSubmit={handleProfile} className="space-y-4 rounded-lg border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Contact details</h2>
+      {/* Contact details */}
+      <form onSubmit={handleProfile} className="space-y-4 rounded-2xl border border-lake/20 bg-navy-surface/40 p-6 backdrop-blur-xl">
+        <h2 className="font-display text-lg font-semibold text-white">Contact details</h2>
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Name</label>
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Name</label>
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} required className={inputClass} />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Phone</label>
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Phone</label>
             <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Company / dealership</label>
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Company</label>
             <input type="text" value={company} onChange={(e) => setCompany(e.target.value)} className={inputClass} />
           </div>
         </div>
@@ -103,58 +88,38 @@ export default function Profile() {                                     // Page 
           <button
             type="submit"
             disabled={savingProfile}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 active:scale-[0.98] disabled:opacity-60"
+            className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60"
           >
             {savingProfile ? 'Saving…' : 'Save profile'}
           </button>
         </div>
       </form>
 
-      {/* Password form */}
-      <form onSubmit={handlePassword} className="space-y-4 rounded-lg border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Change password</h2>
+      {/* Password */}
+      <form onSubmit={handlePassword} className="space-y-4 rounded-2xl border border-lake/20 bg-navy-surface/40 p-6 backdrop-blur-xl">
+        <h2 className="font-display text-lg font-semibold text-white">Change password</h2>
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Current password</label>
-          <input
-            type="password"
-            value={currentPwd}
-            onChange={(e) => setCurrentPwd(e.target.value)}
-            required
-            autoComplete="current-password"
-            className={inputClass}
-          />
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Current password</label>
+          <input type="password" value={currentPwd} onChange={(e) => setCurrentPwd(e.target.value)}
+            required autoComplete="current-password" className={inputClass} />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">New password</label>
-            <input
-              type="password"
-              value={newPwd}
-              onChange={(e) => setNewPwd(e.target.value)}
-              required
-              minLength={8}
-              autoComplete="new-password"
-              className={inputClass}
-            />
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">New password</label>
+            <input type="password" value={newPwd} onChange={(e) => setNewPwd(e.target.value)}
+              required minLength={8} autoComplete="new-password" className={inputClass} />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Confirm new password</label>
-            <input
-              type="password"
-              value={confirmPwd}
-              onChange={(e) => setConfirmPwd(e.target.value)}
-              required
-              minLength={8}
-              autoComplete="new-password"
-              className={inputClass}
-            />
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Confirm new password</label>
+            <input type="password" value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)}
+              required minLength={8} autoComplete="new-password" className={inputClass} />
           </div>
         </div>
         <div className="flex justify-end">
           <button
             type="submit"
             disabled={savingPwd}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 active:scale-[0.98] disabled:opacity-60"
+            className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60"
           >
             {savingPwd ? 'Changing…' : 'Change password'}
           </button>

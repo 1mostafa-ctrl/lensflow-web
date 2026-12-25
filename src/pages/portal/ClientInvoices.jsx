@@ -1,31 +1,25 @@
-// File purpose: client invoice list — shows all invoices for the logged-in client.
+// File purpose: client invoice list — dark cards with Lake Blue invoice refs and Sun Yellow link.
 
-import { useEffect, useState } from 'react'                            // Hooks.
-import { Link } from 'react-router-dom'                                // Routing.
-import { toast } from 'react-toastify'                                 // Toasts.
-import api from '../../api/client'                                       // Axios instance.
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { toast } from 'react-toastify'
+import api from '../../api/client'
 
-const statusClasses = {                                                 // Tailwind class sets per payment status.
-  unpaid: 'bg-amber-100 text-amber-800',                               // Needs payment.
-  deposit_paid: 'bg-blue-100 text-blue-800',                           // Deposit done, balance due.
-  paid: 'bg-green-100 text-green-800',                                 // Fully paid.
-  refunded: 'bg-slate-100 text-slate-600',                             // Refunded.
+const statusClasses = {
+  unpaid:        'bg-amber-400/15  text-amber-300  ring-1 ring-amber-400/25',
+  deposit_paid:  'bg-blue-400/15   text-blue-300   ring-1 ring-blue-400/25',
+  paid:          'bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/25',
+  refunded:      'bg-slate-400/15  text-slate-400  ring-1 ring-slate-400/25',
 }
+const statusLabels = { unpaid: 'Unpaid', deposit_paid: 'Deposit paid', paid: 'Paid', refunded: 'Refunded' }
 
-const statusLabels = {                                                  // Human-friendly labels.
-  unpaid: 'Unpaid',
-  deposit_paid: 'Deposit paid',
-  paid: 'Paid',
-  refunded: 'Refunded',
-}
+export default function ClientInvoices() {
+  const [invoices, setInvoices] = useState([])
+  const [loading, setLoading] = useState(true)
 
-export default function ClientInvoices() {                              // Page component.
-  const [invoices, setInvoices] = useState([])                          // Loaded invoices.
-  const [loading, setLoading] = useState(true)                          // Loading flag.
-
-  useEffect(() => {                                                     // Fetch on mount.
+  useEffect(() => {
     let cancelled = false
-    api.get('/invoices/my')                                             // GET /invoices/my
+    api.get('/invoices/my')
       .then((res) => { if (!cancelled) setInvoices(res.data.data || []) })
       .catch(() => { if (!cancelled) toast.error('Could not load invoices.') })
       .finally(() => { if (!cancelled) setLoading(false) })
@@ -34,66 +28,61 @@ export default function ClientInvoices() {                              // Page 
 
   return (
     <div>
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-slate-900">Invoices</h1>
-        <p className="text-sm text-slate-500">View balances and pay deposits or final amounts.</p>
+      <div className="mb-8">
+        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Billing</div>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Invoices</h1>
+        <p className="mt-1 text-sm text-slate-400">Track balances, deposit status, and paid receipts.</p>
       </div>
 
-      {/* Loading skeletons */}
       {loading && (
         <div className="space-y-3">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-20 animate-pulse rounded-lg bg-slate-100 motion-reduce:animate-none" />
+            <div key={n} className="h-24 animate-pulse rounded-2xl border border-lake/10 bg-navy-surface/40 motion-reduce:animate-none" />
           ))}
         </div>
       )}
 
-      {/* Empty state */}
       {!loading && invoices.length === 0 && (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
-          <p className="mb-3 text-slate-600">No invoices yet.</p>
-          <Link to="/packages" className="text-sm font-medium text-slate-900 underline">
+        <div className="rounded-2xl border border-dashed border-lake/20 bg-navy/40 p-10 text-center">
+          <p className="mb-3 text-slate-400">No invoices yet.</p>
+          <Link to="/packages" className="text-sm font-medium text-sun underline-offset-4 hover:underline">
             Browse packages
           </Link>
         </div>
       )}
 
-      {/* Invoices list */}
       {!loading && invoices.length > 0 && (
         <div className="space-y-3">
           {invoices.map((inv) => (
             <div
               key={inv.id}
-              className="rounded-lg border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-sm"
+              className="rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-lake/40"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm text-slate-700">{inv.invoice_number}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClasses[inv.payment_status] || 'bg-slate-100 text-slate-600'}`}>
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className="font-mono text-xs text-slate-400">{inv.invoice_number}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClasses[inv.payment_status] || 'bg-slate-400/15 text-slate-400'}`}>
                       {statusLabels[inv.payment_status] || inv.payment_status}
                     </span>
                   </div>
-                  <div className="mt-1 text-sm text-slate-600">
-                    Booking <span className="font-mono">{inv.booking?.reference_code}</span>
+                  <div className="text-sm text-slate-400">
+                    Booking <span className="font-mono text-slate-300">{inv.booking?.reference_code}</span>
                     {inv.booking?.shoot_date && ` · ${inv.booking.shoot_date}`}
                   </div>
                   {inv.due_date && inv.payment_status !== 'paid' && (
-                    <div className="mt-1 text-xs text-slate-500">Due {inv.due_date}</div>
+                    <div className="mt-1 font-mono text-xs text-amber-300">Due {inv.due_date}</div>
                   )}
                 </div>
                 <div className="text-right">
-                  <div className="text-lg font-semibold text-slate-900">${inv.total_amount}</div>
-                  <div className="text-xs text-slate-500">
-                    Deposit ${inv.deposit_amount}
-                  </div>
+                  <div className="font-display text-2xl font-semibold text-white">${inv.total_amount}</div>
+                  <div className="font-mono text-xs text-slate-500">Deposit ${inv.deposit_amount}</div>
                   {inv.booking?.id && (
                     <Link
                       to={`/portal/bookings/${inv.booking.id}`}
-                      className="mt-2 inline-block rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800 active:scale-[0.98]"
+                      className="mt-3 inline-block rounded-md bg-sun px-3 py-1.5 text-xs font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98]"
                     >
-                      {inv.payment_status === 'paid' ? 'View booking' : 'Open booking to pay'}
+                      {inv.payment_status === 'paid' ? 'View booking' : 'Open to pay'}
                     </Link>
                   )}
                 </div>
