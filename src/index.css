@@ -86,3 +86,22 @@ body {
 .Toastify__toast--success { border-color: rgba(254, 223, 23, 0.35); }
 .Toastify__toast--error   { border-color: rgba(239, 68, 68, 0.4); }
 .Toastify__progress-bar   { background: #FEDF17; }
+
+/* ---------- Native dark controls + Chrome/Edge autofill override ---------- */
+
+input, select, textarea {
+  color-scheme: dark; /* Tells the browser native inputs/dropdowns/date pickers are on a dark UI */
+}
+
+/* Chrome/Edge autofill paints a light background + dark text — override it */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #132D5A inset !important; /* Navy surface fill */
+  -webkit-text-fill-color: #F8FAFC !important;               /* Mist text */
+  caret-color: #F8FAFC;                                      /* Visible cursor */
+  transition: background-color 5000s ease-in-out 0s;         /* Stops Chrome's white flash */
+}

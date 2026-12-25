@@ -152,11 +152,11 @@ export default function AdminUsers() {
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Email</label>
-                    <input type="email" value={form.email} onChange={(e) => updateField('email', e.target.value)} required className={inputClass} />
+                    <input type="email" value={form.email} onChange={(e) => updateField('email', e.target.value)} required autoComplete="off" className={inputClass} />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Password</label>
-                    <input type="password" value={form.password} onChange={(e) => updateField('password', e.target.value)} required minLength={8} className={inputClass} />
+                    <input type="password" value={form.password} onChange={(e) => updateField('password', e.target.value)} required minLength={8} autoComplete="new-password" className={inputClass} />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Role</label>
