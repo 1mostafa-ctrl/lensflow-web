@@ -1,4 +1,4 @@
-// File purpose: client profile — dark forms for contact info + password.
+// File purpose: client profile — dark forms for contact + password, mobile-friendly.
 
 import { useState } from 'react'
 import { toast } from 'react-toastify'
@@ -50,25 +50,23 @@ export default function Profile() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-lake/20 bg-navy-surface/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun'
+    'w-full rounded-md border border-lake/20 bg-navy-surface/60 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun sm:py-2'
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-4 sm:space-y-6">
       <div>
-        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Account</div>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Profile</h1>
+        <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake sm:text-[11px]">Account</div>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Profile</h1>
         <p className="mt-1 text-sm text-slate-400">Update your details and password.</p>
       </div>
 
-      {/* Account info */}
-      <div className="rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl">
+      <div className="rounded-2xl border border-lake/20 bg-navy-surface/40 p-4 backdrop-blur-xl sm:p-5">
         <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-lake">Account</div>
-        <div className="mt-2 font-mono text-white">{user?.email}</div>
+        <div className="mt-2 font-mono text-white break-all">{user?.email}</div>
         <div className="mt-1 font-mono text-xs capitalize text-slate-500">Role · {user?.role}</div>
       </div>
 
-      {/* Contact details */}
-      <form onSubmit={handleProfile} className="space-y-4 rounded-2xl border border-lake/20 bg-navy-surface/40 p-6 backdrop-blur-xl">
+      <form onSubmit={handleProfile} className="space-y-4 rounded-2xl border border-lake/20 bg-navy-surface/40 p-4 backdrop-blur-xl sm:p-6">
         <h2 className="font-display text-lg font-semibold text-white">Contact details</h2>
         <div>
           <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Name</label>
@@ -88,15 +86,14 @@ export default function Profile() {
           <button
             type="submit"
             disabled={savingProfile}
-            className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60"
+            className="w-full rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:py-2"
           >
             {savingProfile ? 'Saving…' : 'Save profile'}
           </button>
         </div>
       </form>
 
-      {/* Password */}
-      <form onSubmit={handlePassword} className="space-y-4 rounded-2xl border border-lake/20 bg-navy-surface/40 p-6 backdrop-blur-xl">
+      <form onSubmit={handlePassword} className="space-y-4 rounded-2xl border border-lake/20 bg-navy-surface/40 p-4 backdrop-blur-xl sm:p-6">
         <h2 className="font-display text-lg font-semibold text-white">Change password</h2>
         <div>
           <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Current password</label>
@@ -119,7 +116,7 @@ export default function Profile() {
           <button
             type="submit"
             disabled={savingPwd}
-            className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60"
+            className="w-full rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60 sm:w-auto sm:py-2"
           >
             {savingPwd ? 'Changing…' : 'Change password'}
           </button>

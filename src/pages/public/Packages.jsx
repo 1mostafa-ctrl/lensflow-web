@@ -1,7 +1,7 @@
-// File purpose: public packages catalog with glass cards, category tabs, and URL param support.
+// File purpose: public packages catalog — mobile-friendly heading, horizontal tab scroll, 1-col cards on small.
 
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'                 // URL param support.
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { toast } from 'react-toastify'
 import api from '../../api/client'
@@ -21,8 +21,8 @@ const categoryLabels = { automotive: 'Automotive', motorcycle: 'Motorcycle', rea
 export default function Packages() {
   const [packages, setPackages] = useState([])
   const [loading, setLoading] = useState(true)
-  const [searchParams, setSearchParams] = useSearchParams()             // Reads/writes ?category=...
-  const active = searchParams.get('category') || 'all'                  // Active tab from URL.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const active = searchParams.get('category') || 'all'
 
   useEffect(() => {
     let cancelled = false
@@ -33,33 +33,31 @@ export default function Packages() {
     return () => { cancelled = true }
   }, [])
 
-  function selectCategory(key) {                                        // Update URL param (keeps back/forward working).
+  function selectCategory(key) {
     if (key === 'all') setSearchParams({})
     else setSearchParams({ category: key })
   }
 
   const visible = active === 'all' ? packages : packages.filter((p) => p.category === active)
-
   const hideIfBroken = (e) => { e.currentTarget.style.display = 'none' }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      {/* Page heading */}
-      <div className="mb-8">
-        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Catalog</div>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Shoot packages</h1>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+      <div className="mb-6 sm:mb-8">
+        <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake sm:text-[11px]">Catalog</div>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Shoot packages</h1>
         <p className="mt-1 text-sm text-slate-400">
           Pick a package, pick a date, and we’ll take care of the rest.
         </p>
       </div>
 
-      {/* Category filter tabs — sliding pill */}
-      <div className="mb-8 flex flex-wrap gap-2">
+      {/* Tabs — horizontal scroll on mobile */}
+      <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mb-8 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         {categories.map((c) => (
           <button
             key={c.key}
             onClick={() => selectCategory(c.key)}
-            className={`relative rounded-full px-4 py-1.5 text-sm transition ${
+            className={`relative shrink-0 rounded-full px-4 py-1.5 text-sm transition ${
               active === c.key ? 'text-navy' : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -75,25 +73,22 @@ export default function Packages() {
         ))}
       </div>
 
-      {/* Loading skeletons */}
       {loading && (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((n) => (
             <div key={n} className="h-72 animate-pulse rounded-2xl border border-lake/10 bg-navy-surface/40 motion-reduce:animate-none" />
           ))}
         </div>
       )}
 
-      {/* Empty state */}
       {!loading && visible.length === 0 && (
         <div className="rounded-2xl border border-dashed border-lake/20 bg-navy/40 p-10 text-center text-slate-400">
           No packages in this category yet.
         </div>
       )}
 
-      {/* Package cards */}
       {!loading && visible.length > 0 && (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {visible.map((pkg, index) => (
             <motion.article
               key={pkg.id}
@@ -103,7 +98,6 @@ export default function Packages() {
               transition={{ duration: 0.4, delay: index * 0.08, ease: 'easeOut' }}
               className="flex flex-col overflow-hidden rounded-2xl border border-lake/20 bg-navy-surface/40 backdrop-blur-xl transition duration-200 ease-in-out hover:-translate-y-0.5 hover:border-sun"
             >
-              {/* Cover image */}
               <div className="aspect-[16/9] w-full overflow-hidden bg-navy-deep">
                 {pkg.cover_image_path ? (
                   <img
@@ -119,8 +113,7 @@ export default function Packages() {
                 ) : null}
               </div>
 
-              {/* Body */}
-              <div className="flex flex-1 flex-col p-5">
+              <div className="flex flex-1 flex-col p-4 sm:p-5">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="rounded-full bg-lake/15 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-lake">
                     {categoryLabels[pkg.category] || pkg.category}
@@ -141,7 +134,6 @@ export default function Packages() {
                   <li>· {pkg.turnaround_days} day turnaround</li>
                 </ul>
 
-                {/* Price + CTA */}
                 <div className="mt-auto flex items-center justify-between border-t border-lake/10 pt-4">
                   <div>
                     <div className="font-display text-2xl font-semibold text-white">${pkg.base_price}</div>

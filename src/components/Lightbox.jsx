@@ -1,5 +1,5 @@
 // File purpose: proof-gallery lightbox — dark navy screening room, Sun Yellow selection.
-// Selection UI gated by `canSelect` (booking must be in proofs_ready).
+// Mobile: 45vh image on top, scrollable details panel below. Desktop: side-by-side.
 
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
@@ -55,7 +55,7 @@ function LightboxDetails({ asset, canSelect, onAssetUpdated }) {
   }
 
   return (
-    <div className="w-full overflow-y-auto border-t border-lake/20 bg-navy-surface p-5 md:w-80 md:border-l md:border-t-0">
+    <div className="min-h-0 w-full flex-1 overflow-y-auto border-t border-lake/20 bg-navy-surface p-4 md:w-80 md:flex-none md:border-l md:border-t-0 md:p-5">
       <h3 className="mb-1 font-display text-base font-semibold text-white">{asset?.title || 'Untitled'}</h3>
       <p className="mb-4 font-mono text-xs text-slate-500">
         {(asset?.file_size_bytes / 1024).toFixed(0)} KB · #{asset?.sort_order + 1}
@@ -63,11 +63,10 @@ function LightboxDetails({ asset, canSelect, onAssetUpdated }) {
 
       {canSelect ? (
         <>
-          {/* Selection toggle — Sun Yellow when selected */}
           <motion.button
             whileTap={{ scale: 0.85 }}
             onClick={toggleSelect}
-            className={`mb-4 flex w-full items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition ${
+            className={`mb-4 flex w-full items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold transition ${
               asset?.is_selected_by_client
                 ? 'bg-sun text-navy hover:bg-sun-hover'
                 : 'border border-lake/30 text-white hover:bg-lake/10'
@@ -77,7 +76,6 @@ function LightboxDetails({ asset, canSelect, onAssetUpdated }) {
             {asset?.is_selected_by_client ? 'Selected' : 'Select this photo'}
           </motion.button>
 
-          {/* Retouch note */}
           <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">
             Retouch note
           </label>
@@ -91,7 +89,7 @@ function LightboxDetails({ asset, canSelect, onAssetUpdated }) {
           <button
             onClick={saveNote}
             disabled={savingNote}
-            className="mb-4 w-full rounded-md border border-lake/30 px-3 py-2 text-sm text-slate-300 hover:bg-lake/10 disabled:opacity-60"
+            className="mb-4 w-full rounded-md border border-lake/30 px-3 py-2.5 text-sm text-slate-300 hover:bg-lake/10 disabled:opacity-60"
           >
             {savingNote ? 'Saving…' : 'Save note'}
           </button>
@@ -103,12 +101,11 @@ function LightboxDetails({ asset, canSelect, onAssetUpdated }) {
         </div>
       )}
 
-      {/* Download */}
       {asset?.is_unlocked_for_download ? (
         <button
           onClick={handleDownload}
           disabled={downloading}
-          className="w-full rounded-md bg-sun px-3 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60"
+          className="w-full rounded-md bg-sun px-3 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60"
         >
           {downloading ? 'Downloading…' : 'Download original'}
         </button>
@@ -140,7 +137,7 @@ export default function Lightbox({ assets, index, canSelect, onClose, onIndexCha
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-navy-deep/95 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-navy-deep/95 p-2 sm:p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -148,15 +145,15 @@ export default function Lightbox({ assets, index, canSelect, onClose, onIndexCha
       onClick={onClose}
     >
       <motion.div
-        className="relative flex h-full max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-lake/20 bg-navy shadow-2xl md:flex-row"
+        className="relative flex h-full max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-lake/20 bg-navy shadow-2xl md:flex-row"
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.96, opacity: 0 }}
         transition={{ duration: 0.28, ease: 'easeOut' }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Image area — near-black canvas so photos glow */}
-        <div className="relative flex flex-1 items-center justify-center bg-[#030812]">
+        {/* Image area: fixed 45vh on mobile, flex-1 on desktop */}
+        <div className="relative flex h-[45vh] shrink-0 items-center justify-center bg-[#030812] md:h-auto md:flex-1">
           <motion.img
             key={asset.id}
             src={asset.preview_url}
@@ -167,38 +164,34 @@ export default function Lightbox({ assets, index, canSelect, onClose, onIndexCha
             transition={{ duration: 0.28 }}
           />
 
-          {/* Prev arrow */}
           {hasPrev && (
             <button
               onClick={() => onIndexChange(index - 1)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-lake/30 bg-navy/80 px-3 py-2 text-lg text-lake backdrop-blur hover:bg-navy-surface"
+              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full border border-lake/30 bg-navy/80 px-3 py-2.5 text-lg text-lake backdrop-blur hover:bg-navy-surface sm:left-3"
               aria-label="Previous"
             >
               ←
             </button>
           )}
 
-          {/* Next arrow */}
           {hasNext && (
             <button
               onClick={() => onIndexChange(index + 1)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-lake/30 bg-navy/80 px-3 py-2 text-lg text-lake backdrop-blur hover:bg-navy-surface"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-lake/30 bg-navy/80 px-3 py-2.5 text-lg text-lake backdrop-blur hover:bg-navy-surface sm:right-3"
               aria-label="Next"
             >
               →
             </button>
           )}
 
-          {/* Close */}
           <button
             onClick={onClose}
-            className="absolute right-3 top-3 rounded-full border border-lake/30 bg-navy/80 px-3 py-1.5 text-sm text-lake backdrop-blur hover:bg-navy-surface"
+            className="absolute right-2 top-2 rounded-full border border-lake/30 bg-navy/80 px-3 py-1.5 text-sm text-lake backdrop-blur hover:bg-navy-surface sm:right-3 sm:top-3"
           >
             ✕
           </button>
 
-          {/* Counter pill */}
-          <div className="absolute left-3 top-3 rounded-full border border-lake/30 bg-navy/80 px-3 py-1 font-mono text-xs text-lake backdrop-blur">
+          <div className="absolute left-2 top-2 rounded-full border border-lake/30 bg-navy/80 px-3 py-1 font-mono text-xs text-lake backdrop-blur sm:left-3 sm:top-3">
             {index + 1} / {assets.length}
           </div>
         </div>

@@ -1,4 +1,4 @@
-// File purpose: client invoice list — dark cards with Lake Blue invoice refs and Sun Yellow link.
+// File purpose: client invoice list — mobile-friendly header/cards.
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -28,9 +28,9 @@ export default function ClientInvoices() {
 
   return (
     <div>
-      <div className="mb-8">
-        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Billing</div>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Invoices</h1>
+      <div className="mb-6 sm:mb-8">
+        <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake sm:text-[11px]">Billing</div>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Invoices</h1>
         <p className="mt-1 text-sm text-slate-400">Track balances, deposit status, and paid receipts.</p>
       </div>
 
@@ -56,11 +56,11 @@ export default function ClientInvoices() {
           {invoices.map((inv) => (
             <div
               key={inv.id}
-              className="rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-lake/40"
+              className="rounded-2xl border border-lake/20 bg-navy-surface/40 p-4 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-lake/40 sm:p-5"
             >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="mb-2 flex items-center gap-2">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs text-slate-400">{inv.invoice_number}</span>
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClasses[inv.payment_status] || 'bg-slate-400/15 text-slate-400'}`}>
                       {statusLabels[inv.payment_status] || inv.payment_status}
@@ -74,13 +74,15 @@ export default function ClientInvoices() {
                     <div className="mt-1 font-mono text-xs text-amber-300">Due {inv.due_date}</div>
                   )}
                 </div>
-                <div className="text-right">
-                  <div className="font-display text-2xl font-semibold text-white">${inv.total_amount}</div>
-                  <div className="font-mono text-xs text-slate-500">Deposit ${inv.deposit_amount}</div>
+                <div className="flex items-center justify-between sm:block sm:text-right">
+                  <div>
+                    <div className="font-display text-xl font-semibold text-white sm:text-2xl">${inv.total_amount}</div>
+                    <div className="font-mono text-xs text-slate-500">Deposit ${inv.deposit_amount}</div>
+                  </div>
                   {inv.booking?.id && (
                     <Link
                       to={`/portal/bookings/${inv.booking.id}`}
-                      className="mt-3 inline-block rounded-md bg-sun px-3 py-1.5 text-xs font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98]"
+                      className="rounded-md bg-sun px-3 py-1.5 text-xs font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] sm:mt-3 sm:inline-block"
                     >
                       {inv.payment_status === 'paid' ? 'View booking' : 'Open to pay'}
                     </Link>

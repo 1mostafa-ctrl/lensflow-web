@@ -1,4 +1,4 @@
-// File purpose: admin clients directory — dark table, filters, create-user modal.
+// File purpose: admin clients directory — mobile-friendly header, min-width table, dark modal.
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -52,22 +52,22 @@ export default function AdminUsers() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-lake/20 bg-navy/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun'
+    'w-full rounded-md border border-lake/20 bg-navy/60 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun sm:py-2'
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-6 flex flex-col items-start gap-3 sm:mb-8 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Directory</div>
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Clients</h1>
+          <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake sm:text-[11px]">Directory</div>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Clients</h1>
           <p className="mt-1 text-sm text-slate-400">Registered accounts and their booking history.</p>
         </div>
-        <button onClick={openCreate} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98]">
+        <button onClick={openCreate} className="w-full rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] sm:w-auto sm:py-2">
           New user
         </button>
       </div>
 
-      <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         <input type="text" placeholder="Search name / email / company…" value={filters.search}
           onChange={(e) => setFilter('search', e.target.value)} className={inputClass} />
         <select value={filters.role} onChange={(e) => setFilter('role', e.target.value)} className={inputClass}>
@@ -85,7 +85,7 @@ export default function AdminUsers() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-lake/20 bg-navy-surface/40 backdrop-blur-xl">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="border-b border-lake/15 bg-navy/60 font-mono text-[10px] uppercase tracking-wider text-lake">
               <tr>
                 <th className="px-4 py-3">Name</th>
@@ -100,11 +100,11 @@ export default function AdminUsers() {
             <tbody>
               {items.map((u) => (
                 <tr key={u.id} className="border-b border-lake/10 last:border-0">
-                  <td className="px-4 py-3 font-medium text-white">{u.name}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-300">{u.email}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-400">{u.phone || '—'}</td>
+                  <td className="whitespace-nowrap px-4 py-3 font-medium text-white">{u.name}</td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-300">{u.email}</td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-400">{u.phone || '—'}</td>
                   <td className="px-4 py-3 text-slate-400">{u.company_name || '—'}</td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                       u.role === 'admin'
                         ? 'bg-purple-400/15 text-purple-300 ring-1 ring-purple-400/25'
@@ -113,8 +113,8 @@ export default function AdminUsers() {
                       {u.role}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-300">{u.bookings_count}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-300">{u.bookings_count}</td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-500">
                     {u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}
                   </td>
                 </tr>
@@ -128,7 +128,7 @@ export default function AdminUsers() {
       )}
 
       {meta && meta.last_page > 1 && (
-        <div className="mt-4 flex items-center justify-between font-mono text-xs text-slate-400">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate-400">
           <div>Page {meta.current_page} of {meta.last_page} · {meta.total} total</div>
           <div className="flex gap-2">
             <button onClick={() => setFilters((f) => ({ ...f, page: Math.max(1, f.page - 1) }))} disabled={meta.current_page === 1} className="rounded-md border border-lake/30 px-3 py-1.5 transition hover:bg-lake/10 disabled:opacity-40">Previous</button>
@@ -137,13 +137,12 @@ export default function AdminUsers() {
         </div>
       )}
 
-      {/* Create user modal */}
       <AnimatePresence>
         {showModal && (
           <>
             <motion.div className="fixed inset-0 z-40 bg-navy-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowModal(false)} />
             <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
-              <div className="w-full max-w-md rounded-2xl border border-lake/20 bg-navy-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-lake/20 bg-navy-surface p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
                 <h3 className="mb-4 font-display text-lg font-semibold text-white">New user</h3>
                 <form onSubmit={handleCreate} className="space-y-4">
                   <div>
@@ -175,9 +174,9 @@ export default function AdminUsers() {
                       <input type="text" value={form.company_name} onChange={(e) => updateField('company_name', e.target.value)} className={inputClass} />
                     </div>
                   </div>
-                  <div className="flex justify-end gap-3 pt-2">
-                    <button type="button" onClick={() => setShowModal(false)} className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 hover:bg-lake/10">Cancel</button>
-                    <button type="submit" disabled={submitting} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60">
+                  <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
+                    <button type="button" onClick={() => setShowModal(false)} className="rounded-md border border-lake/30 px-4 py-2.5 text-sm text-slate-300 hover:bg-lake/10 sm:py-2">Cancel</button>
+                    <button type="submit" disabled={submitting} className="rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60 sm:py-2">
                       {submitting ? 'Creating…' : 'Create user'}
                     </button>
                   </div>

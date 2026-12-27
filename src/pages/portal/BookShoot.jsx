@@ -1,4 +1,4 @@
-// File purpose: book a shoot — dark form, Sun Yellow selected slot, category-aware subject fields.
+// File purpose: book a shoot — dark form, Sun Yellow selected slot, mobile-responsive success card.
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -110,37 +110,37 @@ export default function BookShoot() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-lake/20 bg-navy-surface/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun'
+    'w-full rounded-md border border-lake/20 bg-navy-surface/60 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun sm:py-2'
 
   if (success) {
     return (
-      <div className="mx-auto max-w-xl py-12">
+      <div className="mx-auto max-w-xl py-8 sm:py-12">
         <motion.div
           initial={{ opacity: 0, y: 20, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="rounded-2xl border border-sun/30 bg-sun/5 p-8 text-center backdrop-blur-xl"
+          className="rounded-2xl border border-sun/30 bg-sun/5 p-6 text-center backdrop-blur-xl sm:p-8"
         >
           <motion.svg
-            viewBox="0 0 24 24" className="mx-auto mb-4 h-14 w-14 text-sun"
+            viewBox="0 0 24 24" className="mx-auto mb-4 h-12 w-12 text-sun sm:h-14 sm:w-14"
             initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 16 }}
           >
             <circle cx="12" cy="12" r="11" fill="currentColor" opacity="0.15" />
             <path d="M6 12.5l4 4 8-8" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </motion.svg>
-          <h2 className="mb-1 font-display text-2xl font-semibold text-white">Booking submitted</h2>
-          <p className="mb-4 font-mono text-sm text-slate-400">
+          <h2 className="mb-1 font-display text-xl font-semibold text-white sm:text-2xl">Booking submitted</h2>
+          <p className="mb-4 font-mono text-xs text-slate-400 sm:text-sm">
             Reference <span className="text-white">{success.reference_code}</span>
           </p>
-          <p className="mb-6 text-sm text-slate-400">
+          <p className="mb-6 text-xs text-slate-400 sm:text-sm">
             Invoice <span className="font-mono text-slate-300">{success.invoice?.invoice_number}</span> generated — you’ll get a status email when the studio confirms your slot.
           </p>
-          <div className="flex justify-center gap-3">
-            <Link to={`/portal/bookings/${success.id}`} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98]">
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-center sm:gap-3">
+            <Link to={`/portal/bookings/${success.id}`} className="rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] sm:py-2">
               View booking
             </Link>
-            <Link to="/portal/bookings" className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 transition hover:bg-lake/10">
+            <Link to="/portal/bookings" className="rounded-md border border-lake/30 px-4 py-2.5 text-sm text-slate-300 transition hover:bg-lake/10 sm:py-2">
               All bookings
             </Link>
           </div>
@@ -151,9 +151,9 @@ export default function BookShoot() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-8">
-        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Book</div>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Book a shoot</h1>
+      <div className="mb-6 sm:mb-8">
+        <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake sm:text-[11px]">Book</div>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Book a shoot</h1>
         <p className="mt-1 text-sm text-slate-400">Pick a date and time — we confirm the slot after review.</p>
       </div>
 
@@ -174,23 +174,23 @@ export default function BookShoot() {
       )}
 
       {pkg && (
-        <div className="mb-6 rounded-2xl border border-lake/20 bg-navy-surface/40 p-5 backdrop-blur-xl">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="font-display text-lg font-semibold text-white">{pkg.title}</div>
+        <div className="mb-5 rounded-2xl border border-lake/20 bg-navy-surface/40 p-4 backdrop-blur-xl sm:mb-6 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="font-display text-base font-semibold text-white sm:text-lg">{pkg.title}</div>
               <div className="mt-1 font-mono text-xs text-slate-500">
-                {pkg.duration_minutes} min · {pkg.included_photos} photos · {pkg.turnaround_days} day turnaround
+                {pkg.duration_minutes} min · {pkg.included_photos} photos · {pkg.turnaround_days}d turnaround
               </div>
             </div>
             <div className="text-right">
-              <div className="font-display text-2xl font-semibold text-white">${pkg.base_price}</div>
+              <div className="font-display text-xl font-semibold text-white sm:text-2xl">${pkg.base_price}</div>
               <div className="text-xs text-slate-500">{pkg.deposit_percent}% deposit</div>
             </div>
           </div>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-lake/20 bg-navy-surface/40 p-6 backdrop-blur-xl">
+      <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-lake/20 bg-navy-surface/40 p-4 backdrop-blur-xl sm:space-y-6 sm:p-6">
         <div>
           <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-400">Date</label>
           <input
@@ -210,7 +210,7 @@ export default function BookShoot() {
             {loadingAvailability && (
               <div className="flex flex-wrap gap-2">
                 {[1, 2, 3, 4].map((n) => (
-                  <div key={n} className="h-9 w-32 animate-pulse rounded-md bg-navy/60 motion-reduce:animate-none" />
+                  <div key={n} className="h-9 w-28 animate-pulse rounded-md bg-navy/60 motion-reduce:animate-none sm:w-32" />
                 ))}
               </div>
             )}
@@ -231,7 +231,7 @@ export default function BookShoot() {
                       animate={isActive ? { scale: [1, 1.03, 1] } : { scale: 1 }}
                       transition={{ duration: 0.18, ease: 'easeOut' }}
                       onClick={() => setStartTime(s.start_time)}
-                      className={`rounded-md border px-3 py-2 font-mono text-sm transition ${
+                      className={`rounded-md border px-3 py-2.5 font-mono text-sm transition sm:py-2 ${
                         isActive
                           ? 'border-sun bg-sun text-navy'
                           : 'border-lake/30 bg-navy/40 text-slate-200 hover:border-lake hover:bg-navy'
@@ -273,6 +273,7 @@ export default function BookShoot() {
             ))}
           </div>
         )}
+
         {pkg?.category === 'motorcycle' && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {['make', 'model', 'color'].map((field) => (
@@ -288,6 +289,7 @@ export default function BookShoot() {
             ))}
           </div>
         )}
+
         {pkg?.category === 'real_estate' && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
@@ -322,7 +324,7 @@ export default function BookShoot() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-md bg-sun px-4 py-3 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:py-2.5"
         >
           {submitting ? 'Submitting…' : 'Submit booking request'}
         </button>

@@ -1,4 +1,4 @@
-// File purpose: admin bookings table — dark filters, hairline rows, glass status drawer.
+// File purpose: admin bookings table — filters, status drawer, mobile-friendly layout.
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -88,16 +88,21 @@ export default function AdminBookings() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-6 sm:mb-8">
         <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Bookings</div>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Bookings</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-white md:text-4xl">Bookings</h1>
         <p className="mt-1 text-sm text-slate-400">Filter, inspect, and advance every booking.</p>
       </div>
 
-      {/* Filters */}
-      <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-5">
-        <input type="text" placeholder="Search ref / client…" value={filters.search}
-          onChange={(e) => setFilter('search', e.target.value)} className={inputClass} />
+      {/* Filters — compact 2-col grid on mobile */}
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-5">
+        <input
+          type="text"
+          placeholder="Search ref / client…"
+          value={filters.search}
+          onChange={(e) => setFilter('search', e.target.value)}
+          className={`${inputClass} col-span-2 lg:col-span-1`}
+        />
         <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={inputClass}>
           <option value="">All statuses</option>
           {statuses.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
@@ -109,12 +114,12 @@ export default function AdminBookings() {
         <div className="flex items-center gap-2 rounded-md border border-lake/20 bg-navy-surface/60 px-2 py-1.5">
           <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-slate-500">From</span>
           <input type="date" value={filters.from} onChange={(e) => setFilter('from', e.target.value)}
-            className="w-full bg-transparent text-sm text-white outline-none" />
+            className="w-full min-w-0 bg-transparent text-sm text-white outline-none" />
         </div>
         <div className="flex items-center gap-2 rounded-md border border-lake/20 bg-navy-surface/60 px-2 py-1.5">
           <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-slate-500">To</span>
           <input type="date" value={filters.to} onChange={(e) => setFilter('to', e.target.value)}
-            className="w-full bg-transparent text-sm text-white outline-none" />
+            className="w-full min-w-0 bg-transparent text-sm text-white outline-none" />
         </div>
       </div>
 
@@ -127,7 +132,7 @@ export default function AdminBookings() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-lake/20 bg-navy-surface/40 backdrop-blur-xl">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-lake/15 bg-navy/60 font-mono text-[10px] uppercase tracking-wider text-lake">
               <tr>
                 <th className="px-4 py-3">Ref</th>
@@ -141,18 +146,18 @@ export default function AdminBookings() {
             <tbody>
               {items.map((b) => (
                 <tr key={b.id} className="border-b border-lake/10 last:border-0">
-                  <td className="px-4 py-3 font-mono text-xs text-slate-400">{b.reference_code}</td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-400">{b.reference_code}</td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-white">{b.client?.name}</div>
                     <div className="text-xs text-slate-500">{b.client?.email}</div>
                   </td>
                   <td className="px-4 py-3 text-slate-300">{b.package?.title}</td>
-                  <td className="px-4 py-3 text-slate-300">
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-300">
                     <div>{formatDate(b.shoot_date)}</div>
                     <div className="font-mono text-xs text-slate-500">{formatTimeRange(b.start_time, b.end_time)}</div>
                   </td>
                   <td className="px-4 py-3"><StatusBadge status={b.status} dark /></td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
                     <Link to={`/admin/bookings/${b.id}`} className="mr-3 text-sm text-lake transition hover:text-white">
                       Open
                     </Link>
@@ -172,7 +177,7 @@ export default function AdminBookings() {
 
       {/* Pagination */}
       {meta && meta.last_page > 1 && (
-        <div className="mt-4 flex items-center justify-between font-mono text-xs text-slate-400">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate-400">
           <div>Page {meta.current_page} of {meta.last_page} · {meta.total} total</div>
           <div className="flex gap-2">
             <button
@@ -208,7 +213,7 @@ export default function AdminBookings() {
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
             >
-              <div className="flex items-center justify-between border-b border-lake/15 px-6 py-4">
+              <div className="flex items-center justify-between border-b border-lake/15 px-4 py-4 sm:px-6">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-lake">Change status</div>
                   <h2 className="mt-1 font-display text-lg font-semibold text-white">
@@ -221,7 +226,7 @@ export default function AdminBookings() {
                 </button>
               </div>
 
-              <form onSubmit={submitDrawer} className="flex flex-1 flex-col overflow-y-auto p-6">
+              <form onSubmit={submitDrawer} className="flex flex-1 flex-col overflow-y-auto p-4 sm:p-6">
                 <div className="mb-4">
                   <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">Current</div>
                   <StatusBadge status={drawerBooking.status} dark />
@@ -246,7 +251,7 @@ export default function AdminBookings() {
                     placeholder="Reason or note — saved to the audit log" className={inputClass} />
                 </div>
 
-                <div className="mt-auto flex justify-end gap-3 pt-4">
+                <div className="mt-auto flex flex-wrap justify-end gap-3 pt-4">
                   <button type="button" onClick={() => setDrawerBooking(null)}
                     className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 transition hover:bg-lake/10">
                     Cancel

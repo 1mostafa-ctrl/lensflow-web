@@ -1,4 +1,4 @@
-// File purpose: admin package CRUD — dark table, glass create/edit modal, delete confirm.
+// File purpose: admin package CRUD — mobile-friendly header, horizontal table scroll, dark modals.
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -100,17 +100,21 @@ export default function AdminPackages() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-lake/20 bg-navy/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun'
+    'w-full rounded-md border border-lake/20 bg-navy/60 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun sm:py-2'
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+      {/* Header */}
+      <div className="mb-6 flex flex-col items-start gap-3 sm:mb-8 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Catalog</div>
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Packages</h1>
+          <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake sm:text-[11px]">Catalog</div>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Packages</h1>
           <p className="mt-1 text-sm text-slate-400">Create, edit, feature, or archive shoot packages.</p>
         </div>
-        <button onClick={openCreate} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98]">
+        <button
+          onClick={openCreate}
+          className="w-full rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] sm:w-auto sm:py-2"
+        >
           New package
         </button>
       </div>
@@ -123,7 +127,7 @@ export default function AdminPackages() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-lake/20 bg-navy-surface/40 backdrop-blur-xl">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-lake/15 bg-navy/60 font-mono text-[10px] uppercase tracking-wider text-lake">
               <tr>
                 <th className="px-4 py-3">Title</th>
@@ -146,11 +150,11 @@ export default function AdminPackages() {
                         <span className="ml-2 rounded-full bg-sun/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sun">Featured</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 capitalize text-slate-400">{pkg.category.replace('_', ' ')}</td>
-                    <td className="px-4 py-3 font-mono text-slate-300">${pkg.base_price}</td>
-                    <td className="px-4 py-3 font-mono text-slate-300">{pkg.deposit_percent}%</td>
-                    <td className="px-4 py-3 font-mono text-slate-300">{pkg.included_photos}</td>
-                    <td className="px-4 py-3">
+                    <td className="whitespace-nowrap px-4 py-3 capitalize text-slate-400">{pkg.category.replace('_', ' ')}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-300">${pkg.base_price}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-300">{pkg.deposit_percent}%</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-300">{pkg.included_photos}</td>
+                    <td className="whitespace-nowrap px-4 py-3">
                       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                         pkg.is_active ? 'bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/25'
                           : 'bg-slate-400/15 text-slate-400 ring-1 ring-slate-400/25'
@@ -158,7 +162,7 @@ export default function AdminPackages() {
                         {pkg.is_active ? 'Active' : 'Archived'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
                       <button onClick={() => openEdit(pkg)} className="mr-3 text-sm text-lake transition hover:text-white">Edit</button>
                       <button onClick={() => setConfirmDelete(pkg)} className="text-sm text-red-400 transition hover:text-red-300">Delete</button>
                     </td>
@@ -178,8 +182,8 @@ export default function AdminPackages() {
         {showModal && (
           <>
             <motion.div className="fixed inset-0 z-40 bg-navy-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setShowModal(false)} />
-            <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
-              <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-lake/20 bg-navy-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+              <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-lake/20 bg-navy-surface p-4 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="font-display text-lg font-semibold text-white">
                     {editing ? 'Edit package' : 'New package'}
@@ -239,7 +243,7 @@ export default function AdminPackages() {
                       onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
                       className="block w-full text-sm text-slate-400 file:mr-3 file:rounded-md file:border-0 file:bg-sun file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-navy" />
                   </div>
-                  <div className="flex items-center gap-6">
+                  <div className="flex flex-wrap items-center gap-4 sm:gap-6">
                     <label className="flex items-center gap-2 text-sm text-slate-300">
                       <input type="checkbox" checked={form.is_featured} onChange={(e) => updateField('is_featured', e.target.checked)} />
                       Featured
@@ -249,9 +253,9 @@ export default function AdminPackages() {
                       Active (visible to clients)
                     </label>
                   </div>
-                  <div className="flex justify-end gap-3 pt-2">
-                    <button type="button" onClick={() => setShowModal(false)} className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 hover:bg-lake/10">Cancel</button>
-                    <button type="submit" disabled={submitting} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60">
+                  <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
+                    <button type="button" onClick={() => setShowModal(false)} className="rounded-md border border-lake/30 px-4 py-2.5 text-sm text-slate-300 hover:bg-lake/10 sm:py-2">Cancel</button>
+                    <button type="submit" disabled={submitting} className="rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60 sm:py-2">
                       {submitting ? 'Saving…' : editing ? 'Save changes' : 'Create package'}
                     </button>
                   </div>
@@ -268,14 +272,14 @@ export default function AdminPackages() {
           <>
             <motion.div className="fixed inset-0 z-40 bg-navy-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setConfirmDelete(null)} />
             <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
-              <div className="w-full max-w-sm rounded-2xl border border-lake/20 bg-navy-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="w-full max-w-sm rounded-2xl border border-lake/20 bg-navy-surface p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
                 <h3 className="mb-2 font-display text-lg font-semibold text-white">Delete package?</h3>
                 <p className="mb-4 text-sm text-slate-400">
                   “{confirmDelete.title}” will be removed. If it has historical bookings, it will be archived instead.
                 </p>
-                <div className="flex justify-end gap-3">
-                  <button onClick={() => setConfirmDelete(null)} className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 hover:bg-lake/10">Cancel</button>
-                  <button onClick={() => handleDelete(confirmDelete)} className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 active:scale-[0.98]">Delete</button>
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
+                  <button onClick={() => setConfirmDelete(null)} className="rounded-md border border-lake/30 px-4 py-2.5 text-sm text-slate-300 hover:bg-lake/10 sm:py-2">Cancel</button>
+                  <button onClick={() => handleDelete(confirmDelete)} className="rounded-md bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 active:scale-[0.98] sm:py-2">Delete</button>
                 </div>
               </div>
             </motion.div>

@@ -1,4 +1,4 @@
-// File purpose: registration with internal 2-step flow (form → OTP verification).
+// File purpose: registration with 2-step flow (form → OTP) — mobile-friendly padding.
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -84,14 +84,14 @@ export default function Register() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-lake/20 bg-navy-surface/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun'
+    'w-full rounded-md border border-lake/20 bg-navy-surface/60 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun sm:py-2'
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <div className="rounded-2xl border border-lake/20 bg-navy/40 p-8 backdrop-blur-xl">
-        <div className="mb-6">
+    <div className="mx-auto max-w-md px-4 py-10 sm:py-16">
+      <div className="rounded-2xl border border-lake/20 bg-navy/40 p-5 backdrop-blur-xl sm:p-8">
+        <div className="mb-5 sm:mb-6">
           <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake">Create account</div>
-          <h1 className="font-display text-2xl font-semibold text-white">Book shoots. Own your finals.</h1>
+          <h1 className="font-display text-xl font-semibold text-white sm:text-2xl">Book shoots. Own your finals.</h1>
           <p className="mt-1 text-sm text-slate-400">Set up your account in two steps.</p>
         </div>
 
@@ -172,7 +172,7 @@ export default function Register() {
               <div>
                 <p className="mb-1 text-sm text-slate-300">
                   We sent a 6-digit code to{' '}
-                  <span className="font-medium text-white">{form.email}</span>.
+                  <span className="font-medium text-white break-all">{form.email}</span>.
                 </p>
                 <p className="mb-3 text-xs text-slate-500">
                   If you don’t see it within a minute, check your Spam or Promotions folder.

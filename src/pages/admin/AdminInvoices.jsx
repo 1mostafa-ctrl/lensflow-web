@@ -1,4 +1,4 @@
-// File purpose: admin invoices table — dark rows, mark-paid modal with method + status pickers.
+// File purpose: admin invoices table — mobile-friendly filters, min-width table, dark modal.
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -64,17 +64,17 @@ export default function AdminInvoices() {
   }
 
   const inputClass =
-    'w-full rounded-md border border-lake/20 bg-navy/60 px-3 py-2 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun'
+    'w-full rounded-md border border-lake/20 bg-navy/60 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-sun sm:py-2'
 
   return (
     <div>
-      <div className="mb-8">
-        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-lake">Billing</div>
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-white">Invoices</h1>
+      <div className="mb-6 sm:mb-8">
+        <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-lake sm:text-[11px]">Billing</div>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Invoices</h1>
         <p className="mt-1 text-sm text-slate-400">Track unpaid balances and record offline payments.</p>
       </div>
 
-      <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         <input type="text" placeholder="Search invoice / booking / client…" value={filters.search}
           onChange={(e) => setFilter('search', e.target.value)} className={inputClass} />
         <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className={inputClass}>
@@ -91,7 +91,7 @@ export default function AdminInvoices() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-lake/20 bg-navy-surface/40 backdrop-blur-xl">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-lake/15 bg-navy/60 font-mono text-[10px] uppercase tracking-wider text-lake">
               <tr>
                 <th className="px-4 py-3">Invoice</th>
@@ -106,26 +106,26 @@ export default function AdminInvoices() {
             <tbody>
               {items.map((inv) => (
                 <tr key={inv.id} className="border-b border-lake/10 last:border-0">
-                  <td className="px-4 py-3 font-mono text-xs text-slate-400">{inv.invoice_number}</td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-400">{inv.invoice_number}</td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-white">{inv.booking?.client?.name}</div>
                     <div className="text-xs text-slate-500">{inv.booking?.client?.email}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     {inv.booking?.id ? (
                       <Link to={`/admin/bookings/${inv.booking.id}`} className="font-mono text-xs text-lake transition hover:text-white hover:underline">
                         {inv.booking.reference_code}
                       </Link>
                     ) : '—'}
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-300">${inv.total_amount}</td>
-                  <td className="px-4 py-3 font-mono text-slate-300">${inv.deposit_amount}</td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-300">${inv.total_amount}</td>
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-slate-300">${inv.deposit_amount}</td>
+                  <td className="whitespace-nowrap px-4 py-3">
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClasses[inv.payment_status] || 'bg-slate-400/15 text-slate-400'}`}>
                       {statusLabels[inv.payment_status] || inv.payment_status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
                     {inv.payment_status !== 'paid' ? (
                       <button onClick={() => { setPayingInvoice(inv); setPaymentMethod('cash'); setPayStatus('paid') }}
                         className="text-sm text-lake transition hover:text-white">
@@ -144,7 +144,7 @@ export default function AdminInvoices() {
       )}
 
       {meta && meta.last_page > 1 && (
-        <div className="mt-4 flex items-center justify-between font-mono text-xs text-slate-400">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate-400">
           <div>Page {meta.current_page} of {meta.last_page} · {meta.total} total</div>
           <div className="flex gap-2">
             <button onClick={() => setFilters((f) => ({ ...f, page: Math.max(1, f.page - 1) }))} disabled={meta.current_page === 1} className="rounded-md border border-lake/30 px-3 py-1.5 transition hover:bg-lake/10 disabled:opacity-40">Previous</button>
@@ -153,13 +153,12 @@ export default function AdminInvoices() {
         </div>
       )}
 
-      {/* Mark paid modal */}
       <AnimatePresence>
         {payingInvoice && (
           <>
             <motion.div className="fixed inset-0 z-40 bg-navy-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPayingInvoice(null)} />
             <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
-              <div className="w-full max-w-sm rounded-2xl border border-lake/20 bg-navy-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="w-full max-w-sm rounded-2xl border border-lake/20 bg-navy-surface p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
                 <h3 className="mb-1 font-display text-lg font-semibold text-white">Record payment</h3>
                 <p className="mb-4 font-mono text-xs text-slate-500">{payingInvoice.invoice_number} · ${payingInvoice.total_amount}</p>
 
@@ -182,9 +181,9 @@ export default function AdminInvoices() {
                       Fully paid unlocks high-res downloads for the client’s selected photos.
                     </p>
                   </div>
-                  <div className="flex justify-end gap-3 pt-2">
-                    <button type="button" onClick={() => setPayingInvoice(null)} className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 hover:bg-lake/10">Cancel</button>
-                    <button type="submit" disabled={submitting} className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60">
+                  <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
+                    <button type="button" onClick={() => setPayingInvoice(null)} className="rounded-md border border-lake/30 px-4 py-2.5 text-sm text-slate-300 hover:bg-lake/10 sm:py-2">Cancel</button>
+                    <button type="submit" disabled={submitting} className="rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60 sm:py-2">
                       {submitting ? 'Saving…' : 'Record payment'}
                     </button>
                   </div>

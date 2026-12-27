@@ -1,5 +1,4 @@
-// File purpose: Stripe payment modal — creates PaymentIntent + renders Stripe Payment Element.
-// Dark theme: glass navy card, night Stripe appearance, fixed header + scrollable body.
+// File purpose: Stripe payment modal — dark glass card, night theme, mobile-friendly spacing.
 
 import { useEffect, useMemo, useState } from 'react'
 import { loadStripe } from '@stripe/stripe-js'
@@ -8,7 +7,6 @@ import { motion } from 'framer-motion'
 import { toast } from 'react-toastify'
 import api from '../api/client'
 
-// Cache loadStripe per key — Stripe recommends loading it once.
 let stripeCache = { key: null, promise: null }
 function getStripe(publishableKey) {
   if (!publishableKey) return null
@@ -56,30 +54,27 @@ function PaymentForm({ invoiceId, amount, onSuccess, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Stripe Payment Element — its inner fields already render in night theme via parent Elements options */}
       <PaymentElement />
 
-      {/* Error banner — dark red */}
       {error && (
         <div className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
           {error}
         </div>
       )}
 
-      {/* Actions */}
-      <div className="flex justify-end gap-3 pt-2">
+      <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:gap-3">
         <button
           type="button"
           onClick={onCancel}
           disabled={submitting}
-          className="rounded-md border border-lake/30 px-4 py-2 text-sm text-slate-300 transition hover:bg-lake/10 disabled:opacity-60"
+          className="rounded-md border border-lake/30 px-4 py-2.5 text-sm text-slate-300 transition hover:bg-lake/10 disabled:opacity-60 sm:py-2"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={!stripe || submitting}
-          className="rounded-md bg-sun px-4 py-2 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60"
+          className="rounded-md bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-sun-hover active:scale-[0.98] disabled:opacity-60 sm:py-2"
         >
           {submitting ? 'Processing…' : `Pay $${amount}`}
         </button>
@@ -111,17 +106,16 @@ export default function StripePaymentModal({ invoiceId, type, amount, onSuccess,
 
   const stripePromise = useMemo(() => getStripe(publishableKey), [publishableKey])
 
-  // Stripe Elements appearance — dark theme variables to match the modal surface
   const elementsOptions = useMemo(() => ({
     clientSecret,
     appearance: {
-      theme: 'night',                                                 // Stripe's built-in night theme
+      theme: 'night',
       variables: {
-        colorPrimary: '#FEDF17',                                      // Sun Yellow accents inside fields
-        colorBackground: '#132D5A',                                   // Navy surface — matches modal
-        colorText: '#F8FAFC',                                         // Mist body text
-        colorTextSecondary: '#94A3B8',                                // Muted labels
-        colorDanger: '#EF4444',                                       // Validation errors
+        colorPrimary: '#FEDF17',
+        colorBackground: '#132D5A',
+        colorText: '#F8FAFC',
+        colorTextSecondary: '#94A3B8',
+        colorDanger: '#EF4444',
         fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif',
         borderRadius: '8px',
       },
@@ -130,12 +124,11 @@ export default function StripePaymentModal({ invoiceId, type, amount, onSuccess,
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 overflow-y-auto bg-navy-deep/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 overflow-y-auto bg-navy-deep/80 p-3 backdrop-blur-sm sm:p-4"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       onClick={onClose}
     >
-      {/* Centering wrapper — keeps scroll-on-overlay behavior while modal is capped at 90vh */}
       <div className="flex min-h-full items-center justify-center py-4">
         <motion.div
           className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-lake/20 bg-navy shadow-2xl"
@@ -143,13 +136,12 @@ export default function StripePaymentModal({ invoiceId, type, amount, onSuccess,
           transition={{ duration: 0.22, ease: 'easeOut' }}
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Fixed header — stays visible while the body scrolls */}
-          <div className="flex shrink-0 items-center justify-between border-b border-lake/20 px-5 py-4">
+          <div className="flex shrink-0 items-center justify-between border-b border-lake/20 px-4 py-3 sm:px-5 sm:py-4">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-lake">
                 Secure checkout
               </div>
-              <h3 className="font-display text-lg font-semibold text-white">
+              <h3 className="font-display text-base font-semibold text-white sm:text-lg">
                 Pay {type === 'full' ? 'balance' : 'deposit'}
               </h3>
             </div>
@@ -161,16 +153,13 @@ export default function StripePaymentModal({ invoiceId, type, amount, onSuccess,
             </button>
           </div>
 
-          {/* Scrollable body */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
-            {/* Server-side error (intent creation failed, Stripe not configured, etc.) */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5">
             {error && (
               <div className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
                 {error}
               </div>
             )}
 
-            {/* Preparing state */}
             {!error && !clientSecret && (
               <div className="flex flex-col items-center justify-center gap-3 py-10 text-sm text-slate-400">
                 <div className="h-6 w-6 animate-spin rounded-full border-2 border-lake/30 border-t-sun motion-reduce:animate-none" />
@@ -178,7 +167,6 @@ export default function StripePaymentModal({ invoiceId, type, amount, onSuccess,
               </div>
             )}
 
-            {/* Stripe Element wrapped with night appearance */}
             {clientSecret && stripePromise && (
               <Elements stripe={stripePromise} options={elementsOptions}>
                 <PaymentForm
@@ -190,7 +178,6 @@ export default function StripePaymentModal({ invoiceId, type, amount, onSuccess,
               </Elements>
             )}
 
-            {/* Tiny reassurance footer */}
             {clientSecret && (
               <p className="mt-4 text-center font-mono text-[10px] uppercase tracking-wider text-slate-500">
                 Test mode · Card 4242 4242 4242 4242

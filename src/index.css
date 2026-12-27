@@ -4,20 +4,13 @@
 /* ---------- LensFlow brand tokens (Tailwind v4 @theme) ---------- */
 
 @theme {
-  /* Navy — 60% of the UI, primary canvas */
-  --color-navy-deep:    #08152C;   /* Screening room · hero backdrop */
-  --color-navy:         #0D2143;   /* Default canvas · sidebar */
-  --color-navy-surface: #132D5A;   /* Elevated solid panels */
-
-  /* Lake Blue — 30% of the UI, glass tints · borders · secondary text */
+  --color-navy-deep:    #08152C;
+  --color-navy:         #0D2143;
+  --color-navy-surface: #132D5A;
   --color-lake:         #80B4E3;
   --color-lake-soft:    #B5D4F1;
-
-  /* Sun Yellow — 10% of the UI, focal accents ONLY */
   --color-sun:          #FEDF17;
   --color-sun-hover:    #E5C812;
-
-  /* Font stacks — Tailwind generates font-display, font-sans, font-mono */
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans:    "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -29,15 +22,20 @@ html, body, #root {
   height: 100%;
 }
 
+html, body {
+  overflow-x: hidden; /* Prevent horizontal scroll from stray animations/negative margins on mobile */
+}
+
 body {
   font-family: var(--font-sans);
-  background: #f8fafc; /* Phase 1 — keep light; navy canvases come per-layout in later phases */
+  background: #f8fafc;
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent; /* Remove blue tap flash on mobile */
 }
 
-/* ---------- Utility: film grain overlay (used in Phases 2–6) ---------- */
+/* ---------- Film grain overlay ---------- */
 
 .grain-overlay {
   position: fixed;
@@ -49,7 +47,7 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* ---------- Utility: glass fallback for users who disable transparency ---------- */
+/* ---------- Glass fallback for users who disable transparency ---------- */
 
 @media (prefers-reduced-transparency: reduce) {
   .glass {
@@ -58,7 +56,7 @@ body {
   }
 }
 
-/* ---------- Reduced motion — belt and braces on top of MotionConfig ---------- */
+/* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
@@ -68,40 +66,63 @@ body {
   }
 }
 
-/* ---------- Toastify — LensFlow dark palette ---------- */
+/* ---------- iOS: stop input auto-zoom (inputs < 16px trigger zoom on focus) ---------- */
 
-.Toastify__toast-theme--dark {
-  --toastify-color-dark:        #0D2143;                  /* Navy surface */
-  --toastify-text-color-dark:   #F8FAFC;                  /* Mist body text */
-  --toastify-color-info:        #80B4E3;                  /* Lake Blue */
-  --toastify-color-success:     #FEDF17;                  /* Sun Yellow */
-  --toastify-color-warning:     #FEDF17;                  /* Sun Yellow */
-  --toastify-color-error:       #EF4444;                  /* Red-500 */
-  --toastify-toast-bd-radius:   10px;
+@media (max-width: 640px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
-.Toastify__toast {
-  border: 1px solid rgba(128, 180, 227, 0.2);              /* Lake Blue hairline */
-  font-family: var(--font-sans);
-}
-.Toastify__toast--success { border-color: rgba(254, 223, 23, 0.35); }
-.Toastify__toast--error   { border-color: rgba(239, 68, 68, 0.4); }
-.Toastify__progress-bar   { background: #FEDF17; }
 
 /* ---------- Native dark controls + Chrome/Edge autofill override ---------- */
 
 input, select, textarea {
-  color-scheme: dark; /* Tells the browser native inputs/dropdowns/date pickers are on a dark UI */
+  color-scheme: dark;
 }
 
-/* Chrome/Edge autofill paints a light background + dark text — override it */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #132D5A inset !important; /* Navy surface fill */
-  -webkit-text-fill-color: #F8FAFC !important;               /* Mist text */
-  caret-color: #F8FAFC;                                      /* Visible cursor */
-  transition: background-color 5000s ease-in-out 0s;         /* Stops Chrome's white flash */
+  -webkit-box-shadow: 0 0 0 1000px #132D5A inset !important;
+  -webkit-text-fill-color: #F8FAFC !important;
+  caret-color: #F8FAFC;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ---------- Utility: safe-area bottom padding for sticky bars on notched phones ---------- */
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* ---------- Toastify — LensFlow dark palette ---------- */
+
+.Toastify__toast-theme--dark {
+  --toastify-color-dark:        #0D2143;
+  --toastify-text-color-dark:   #F8FAFC;
+  --toastify-color-info:        #80B4E3;
+  --toastify-color-success:     #FEDF17;
+  --toastify-color-warning:     #FEDF17;
+  --toastify-color-error:       #EF4444;
+  --toastify-toast-bd-radius:   10px;
+}
+.Toastify__toast {
+  border: 1px solid rgba(128, 180, 227, 0.2);
+  font-family: var(--font-sans);
+}
+.Toastify__toast--success { border-color: rgba(254, 223, 23, 0.35); }
+.Toastify__toast--error   { border-color: rgba(239, 68, 68, 0.4); }
+.Toastify__progress-bar   { background: #FEDF17; }
+
+/* Toast container — keep clear of phone edges */
+@media (max-width: 640px) {
+  .Toastify__toast-container {
+    width: calc(100% - 1.5rem) !important;
+    left: 0.75rem !important;
+    right: 0.75rem !important;
+    top: 0.75rem !important;
+  }
 }
