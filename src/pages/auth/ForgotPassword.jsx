@@ -33,7 +33,7 @@ export default function ForgotPassword() {
       setDirection(1)
       setStep('reset')
     } catch (err) {
-      const message = err?.response?.data?.message || 'Could not send reset code.'
+      const message = err?.message || 'Could not send reset code.'
       setError(message)
       toast.error(message)
     } finally {
@@ -56,7 +56,7 @@ export default function ForgotPassword() {
       toast.success('Password reset. You can sign in now.')
       navigate('/login')
     } catch (err) {
-      const message = err?.response?.data?.message || 'Invalid or expired code.'
+      const message = err?.message || 'Invalid or expired code.'
       setError(message)
       toast.error(message)
     } finally {

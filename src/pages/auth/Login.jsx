@@ -28,7 +28,7 @@ export default function Login() {
         navigate('/portal/bookings')
       }
     } catch (err) {
-      const message = err?.response?.data?.message || 'Login failed.'
+      const message = err?.message || 'Login failed.'
       setError(message)
       toast.error(message)
       shakeControls.start({

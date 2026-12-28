@@ -49,7 +49,7 @@ export default function Register() {
       setDirection(1)
       setStep('otp')
     } catch (err) {
-      const message = err?.response?.data?.message || 'Registration failed.'
+      const message = err?.message || 'Registration failed.'
       setError(message)
       toast.error(message)
     } finally {
@@ -68,7 +68,7 @@ export default function Register() {
       toast.success('Account verified. Welcome to LensFlow!')
       navigate('/portal/bookings')
     } catch (err) {
-      const message = err?.response?.data?.message || 'Invalid or expired code.'
+      const message = err?.message || 'Invalid or expired code.'
       setError(message)
       toast.error(message)
     } finally {
